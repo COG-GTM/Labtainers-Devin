@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Intro to Devin in 30 minutes · Labtainers</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a0a0f;
+      --fg: #fafafa;
+      --card: #18181b;
+      --border: #27272a;
+      --muted: #a1a1aa;
+      --quiet: #71717a;
+      --blue: #3969CA;
+      --green: #21C19A;
+      --cyan: #0294DE;
+      --danger: #fb7185;
+      --shadow: 0 18px 60px rgba(0,0,0,.24);
+      font-family: Inter, "Inter Tight", ui-sans-serif, system-ui, -apple-system,
+        BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.55;
+      font-size: 15px;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .13;
+      background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+      background-size: 50px 50px;
+      mask-image: linear-gradient(to bottom, black, transparent 85%);
+    }
+    a { color: #7fc8ff; text-decoration-color: rgba(127,200,255,.35); }
+    a:hover { color: #b8e2ff; }
+    button, summary { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+    .shell { min-height: 100vh; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 14px 30px;
+      background: rgba(10,10,15,.94);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 11px; color: var(--fg); text-decoration: none; }
+    .brand svg { width: 30px; height: 30px; flex: none; }
+    .brand-text { display: grid; gap: 0; line-height: 1.05; }
+    .brand-text strong { letter-spacing: .12em; font-size: 13px; }
+    .brand-text span { color: var(--quiet); font-size: 10px; letter-spacing: .13em; text-transform: uppercase; }
+    .header-tools { display: flex; align-items: center; gap: 15px; }
+    .timer {
+      display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+      border: 1px solid var(--border); border-radius: 8px; background: #111116;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-value { min-width: 53px; font: 700 18px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .timer button, .reset-btn {
+      border: 1px solid var(--border); border-radius: 6px; background: transparent;
+      color: var(--muted); padding: 4px 8px; font-size: 12px;
+    }
+    .timer button:hover, .reset-btn:hover { color: var(--fg); border-color: var(--blue); }
+    .layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); max-width: 1440px; margin: 0 auto; }
+    .rail {
+      position: sticky; top: 72px; align-self: start; height: calc(100vh - 72px);
+      padding: 28px 18px 24px 30px; border-right: 1px solid var(--border);
+      overflow-y: auto;
+    }
+    .rail-label { color: var(--quiet); font: 700 10px/1.2 ui-monospace, monospace; letter-spacing: .15em; text-transform: uppercase; margin-bottom: 14px; }
+    .rail nav { display: grid; gap: 4px; }
+    .rail a {
+      display: grid; grid-template-columns: 25px 1fr auto; gap: 7px; align-items: center;
+      padding: 9px 8px; border-left: 2px solid transparent; color: var(--muted);
+      text-decoration: none; border-radius: 0 6px 6px 0; font-size: 12px;
+    }
+    .rail a:hover, .rail a[aria-current="true"] { color: var(--fg); background: rgba(57,105,202,.12); border-left-color: var(--blue); }
+    .rail-num { color: var(--quiet); font: 700 11px ui-monospace, monospace; }
+    .rail-time { color: var(--quiet); font: 10px ui-monospace, monospace; }
+    .progress-wrap { margin-top: 25px; padding: 12px; border: 1px solid var(--border); background: var(--card); border-radius: 8px; }
+    .progress-head { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
+    progress { width: 100%; height: 6px; margin-top: 9px; accent-color: var(--green); }
+    main { min-width: 0; padding: 0 5.5% 90px; }
+    .hero { position: relative; overflow: hidden; padding: 74px 0 64px; border-bottom: 1px solid var(--border); }
+    .hero::after {
+      content: ""; position: absolute; width: 510px; height: 380px; right: -160px; top: -90px;
+      background: radial-gradient(circle, rgba(2,148,222,.22), rgba(57,105,202,.11) 38%, transparent 70%);
+      pointer-events: none;
+    }
+    .honeycomb { position: absolute; inset: 0; pointer-events: none; opacity: .1; background-image:
+      linear-gradient(30deg, transparent 45%, rgba(33,193,154,.42) 46%, rgba(33,193,154,.42) 49%, transparent 50%),
+      linear-gradient(150deg, transparent 45%, rgba(57,105,202,.42) 46%, rgba(57,105,202,.42) 49%, transparent 50%);
+      background-size: 44px 76px; background-position: 0 0, 22px 38px;
+      mask-image: linear-gradient(90deg, transparent, black 18%, black 80%, transparent);
+    }
+    .eyebrow { color: var(--green); font: 700 11px/1.2 ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; }
+    h1, h2, h3 { line-height: 1.12; letter-spacing: -.025em; }
+    h1 { position: relative; max-width: 780px; margin: 16px 0 16px; font-size: clamp(36px, 6vw, 70px); }
+    h2 { margin: 0 0 12px; font-size: clamp(25px, 3vw, 38px); }
+    h3 { margin: 0 0 8px; font-size: 18px; }
+    p { max-width: 78ch; color: var(--muted); }
+    .hero p { position: relative; max-width: 710px; font-size: 18px; }
+    .hero-meta { position: relative; display: flex; flex-wrap: wrap; gap: 9px; margin-top: 27px; }
+    .pill { padding: 5px 9px; border: 1px solid var(--border); border-radius: 99px; color: var(--muted); font-size: 11px; }
+    .ack { position: relative; display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 30px; color: var(--quiet); font-size: 12px; }
+    .ack strong { color: var(--fg); }
+    .intro-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 18px; margin: 32px 0 0; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 22px; box-shadow: var(--shadow); }
+    .card p:last-child { margin-bottom: 0; }
+    .checklist { display: grid; gap: 12px; margin-top: 14px; }
+    .checkline { display: flex; gap: 10px; align-items: flex-start; color: var(--muted); font-size: 13px; }
+    input[type="checkbox"] { width: 17px; height: 17px; flex: none; margin: 3px 0 0; accent-color: var(--green); }
+    .cap-table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 13px; }
+    .cap-table th { color: var(--quiet); font: 700 10px ui-monospace, monospace; letter-spacing: .12em; text-align: left; text-transform: uppercase; }
+    .cap-table th, .cap-table td { padding: 11px 10px 11px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .cap-table td:first-child { color: var(--fg); font-weight: 650; white-space: nowrap; }
+    .station { scroll-margin-top: 88px; padding: 72px 0 12px; }
+    .station-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 25px; margin-bottom: 25px; }
+    .station-kicker { color: var(--cyan); font: 700 11px ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; }
+    .station-title { display: flex; gap: 12px; align-items: baseline; }
+    .station-title .index { color: var(--quiet); font: 700 16px ui-monospace, monospace; }
+    .done-label { display: flex; align-items: center; gap: 8px; white-space: nowrap; color: var(--muted); font-size: 12px; }
+    .station-intro { margin-top: -8px; }
+    .prompt-card { margin: 18px 0; padding: 0; overflow: hidden; }
+    .prompt-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 13px; border-bottom: 1px solid var(--border); background: #121217; color: var(--quiet); font: 10px ui-monospace, monospace; text-transform: uppercase; letter-spacing: .12em; }
+    .copy-btn { border: 1px solid #3f3f46; border-radius: 5px; background: #202027; color: var(--fg); padding: 5px 9px; font-size: 11px; text-transform: none; letter-spacing: 0; }
+    .copy-btn:hover { border-color: var(--green); color: var(--green); }
+    pre { margin: 0; padding: 17px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; color: #d4d4d8; font: 12px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    details { border: 1px solid var(--border); border-radius: 8px; margin: 15px 0; background: rgba(24,24,27,.7); }
+    summary { padding: 13px 15px; color: #d4d4d8; cursor: pointer; font-weight: 650; }
+    summary::marker { color: var(--green); }
+    .answer { padding: 0 17px 16px; color: var(--muted); font-size: 13px; }
+    .answer ul, .answer ol { margin-top: 8px; padding-left: 20px; }
+    .answer li { margin: 7px 0; }
+    .answer code, code { color: #b5e9da; font: 12px ui-monospace, monospace; }
+    .answer a, .path { font: 12px ui-monospace, monospace; }
+    .callout { margin: 20px 0; padding: 15px 17px; border-left: 3px solid var(--green); background: rgba(33,193,154,.08); color: #c8eee4; font-size: 13px; }
+    .callout strong { color: var(--green); }
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .three-col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .mini-card { padding: 17px; border: 1px solid var(--border); border-radius: 8px; background: rgba(24,24,27,.72); }
+    .mini-card h3 { font-size: 15px; }
+    .mini-card p { font-size: 13px; }
+    .mini-card ul { color: var(--muted); padding-left: 18px; font-size: 13px; }
+    .link-list { display: grid; gap: 8px; padding-left: 19px; color: var(--muted); }
+    .small { color: var(--quiet); font-size: 12px; }
+    .wrap-table { overflow-x: auto; }
+    .wrap-table table { min-width: 620px; }
+    .footer { padding: 32px 0 10px; margin-top: 55px; border-top: 1px solid var(--border); color: var(--quiet); font-size: 12px; display: flex; justify-content: space-between; gap: 20px; }
+    .footer strong { color: var(--fg); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .rail { position: sticky; top: 72px; z-index: 10; height: auto; padding: 10px 20px; border-right: 0; border-bottom: 1px solid var(--border); background: rgba(10,10,15,.96); }
+      .rail-label, .progress-wrap { display: none; }
+      .rail nav { display: flex; gap: 4px; overflow-x: auto; }
+      .rail a { min-width: max-content; grid-template-columns: 22px auto; padding: 8px 7px; }
+      .rail-time { display: none; }
+      main { padding-inline: 5%; }
+    }
+    @media (max-width: 700px) {
+      .topbar { min-height: 64px; padding: 11px 16px; }
+      .brand-text span { display: none; }
+      .header-tools { gap: 6px; }
+      .timer { padding: 6px; }
+      .timer button { font-size: 11px; padding: 4px 6px; }
+      .intro-grid, .two-col, .three-col { grid-template-columns: 1fr; }
+      .hero { padding: 50px 0 42px; }
+      .hero p { font-size: 16px; }
+      .station { padding-top: 48px; }
+      .station-header { display: block; }
+      .done-label { margin-top: 16px; }
+      .cap-table td:first-child { white-space: normal; }
+      .footer { display: block; }
+      .footer > * + * { margin-top: 10px; }
+    }
+    @media print {
+      body { background: white; color: #111; font-size: 11pt; }
+      body::before, .topbar, .rail, .copy-btn, .done-label, .timer, .reset-btn { display: none !important; }
+      main { padding: 0; }
+      .hero { padding: 25px 0; }
+      .hero::after, .honeycomb { display: none; }
+      .card, .mini-card, details { color: #111; background: white; box-shadow: none; border-color: #bbb; }
+      p, .answer, .mini-card ul, .small { color: #333; }
+      details { break-inside: avoid; }
+      details:not([open]) > *:not(summary) { display: block; }
+      a { color: #111; }
+      .station { padding-top: 25px; break-before: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#orientation" aria-label="Cognition AI Platform, return to orientation">
+        <svg viewBox="0 0 40 40" role="img" aria-label="Cognition sprocket monogram">
+          <path d="M20 2 35.6 11v18L20 38 4.4 29V11L20 2Z" fill="none" stroke="#3969CA" stroke-width="2"/>
+          <path d="M20 9.3 29.3 14.7v10.6L20 30.7l-9.3-5.4V14.7L20 9.3Z" fill="none" stroke="#21C19A" stroke-width="2"/>
+          <circle cx="20" cy="20" r="3.8" fill="#0294DE"/>
+        </svg>
+        <span class="brand-text"><strong>COGNITION</strong><span>AI platform</span></span>
+      </a>
+      <div class="header-tools">
+        <div class="timer" aria-label="30 minute exercise timer">
+          <span id="timer-value" class="timer-value">30:00</span>
+          <button id="timer-toggle" type="button">Start</button>
+          <button id="timer-reset" type="button">Reset</button>
+        </div>
+        <button id="exercise-reset" class="reset-btn" type="button">Reset exercise</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="rail" aria-label="Exercise stations">
+        <div class="rail-label">Workshop console</div>
+        <nav id="station-nav">
+          <a href="#orientation" data-station="orientation" aria-current="true"><span class="rail-num">00</span><span>Orientation</span><span class="rail-time">3m</span></a>
+          <a href="#deepwiki" data-station="deepwiki"><span class="rail-num">01</span><span>DeepWiki</span><span class="rail-time">5m</span></a>
+          <a href="#sessions" data-station="sessions"><span class="rail-num">02</span><span>Sessions</span><span class="rail-time">6m</span></a>
+          <a href="#automations" data-station="automations"><span class="rail-num">03</span><span>Automations</span><span class="rail-time">5m</span></a>
+          <a href="#security" data-station="security"><span class="rail-num">04</span><span>Security scan</span><span class="rail-time">6m</span></a>
+          <a href="#review" data-station="review"><span class="rail-num">05</span><span>Devin Review</span><span class="rail-time">5m</span></a>
+        </nav>
+        <div class="progress-wrap">
+          <div class="progress-head"><span>Progress</span><span id="progress-label">0 / 6</span></div>
+          <progress id="progress" max="6" value="0" aria-label="Exercise progress"></progress>
+        </div>
+      </aside>
+
+      <main>
+        <section id="orientation" class="hero" data-station-section="orientation">
+          <div class="honeycomb" aria-hidden="true"></div>
+          <div class="eyebrow">A guided exercise · 30 minutes</div>
+          <h1>Intro to Devin in 30 minutes</h1>
+          <p>Use the Labtainers codebase to move from “I have never seen this repo” to a working loop: ask the codebase, delegate a real task, automate recurring checks, scan for security weaknesses, and review the resulting change.</p>
+          <div class="hero-meta">
+            <span class="pill">COG-GTM / Labtainers-Devin</span>
+            <span class="pill">Workshop console</span>
+            <span class="pill">No local build required</span>
+          </div>
+          <div class="ack">
+            <span><strong>Labtainers</strong> · NPS Center for Cybersecurity and Cyber Operations</span>
+            <span><a href="https://nps.edu/web/c3o/labtainer-lab-summary1">NPS project overview</a></span>
+            <span><a href="https://github.com/COG-GTM/Labtainers-Devin">Open repository</a></span>
+          </div>
+        </section>
+
+        <section class="station" data-station-section="orientation">
+          <div class="station-header">
+            <div><div class="station-kicker">Station 00 · 3 minutes</div><div class="station-title"><span class="index">00</span><h2>Get oriented</h2></div></div>
+            <label class="done-label"><input type="checkbox" data-done="orientation"> Mark station done</label>
+          </div>
+          <div class="intro-grid">
+            <div class="card">
+              <h3>What is Labtainers?</h3>
+              <p>Labtainers is a Docker-based cybersecurity lab framework from the Naval Postgraduate School. It bundles more than 50 cyber lab exercises and tools, provisions consistent multi-container environments, individualizes lab values per student, captures command activity, and automatically grades the resulting artifacts. The next 27 minutes use this real repository as a map for five Devin capabilities: codebase Q&amp;A, delegated work, recurring automation, security analysis, and review.</p>
+              <p class="small">The repo describes its own architecture in <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/README.md#L1-L35">README.md</a>.</p>
+            </div>
+            <div class="card">
+              <h3>Before you start</h3>
+              <div class="checklist">
+                <label class="checkline"><input type="checkbox" data-check="access"> I can access <a href="https://app.devin.ai">app.devin.ai</a> and this repo is connected.</label>
+                <label class="checkline"><input type="checkbox" data-check="indexed"> This repo is indexed and DeepWiki is available.</label>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:18px">
+            <h3>Five capabilities, one workflow</h3>
+            <div class="wrap-table">
+              <table class="cap-table"><thead><tr><th>Capability</th><th>Use it for</th></tr></thead><tbody>
+                <tr><td>DeepWiki</td><td>Ask the codebase.</td></tr>
+                <tr><td>Sessions</td><td>Delegate the work.</td></tr>
+                <tr><td>Automations</td><td>Recurring or triggered work with no human in the loop.</td></tr>
+                <tr><td>Security scanning</td><td>Find real weaknesses.</td></tr>
+                <tr><td>Devin Review</td><td>A second set of eyes on every PR.</td></tr>
+              </tbody></table>
+            </div>
+          </div>
+        </section>
+
+        <section id="deepwiki" class="station" data-station-section="deepwiki">
+          <div class="station-header">
+            <div><div class="station-kicker">Station 01 · 5 minutes</div><div class="station-title"><span class="index">01</span><h2>Interrogate a codebase you've never seen</h2></div></div>
+            <label class="done-label"><input type="checkbox" data-done="deepwiki"> Mark station done</label>
+          </div>
+          <p class="station-intro">This repository spans roughly 144k lines across Python, shell, Java, C, and LaTeX. Instead of reading it top to bottom, ask DeepWiki questions whose answers can be clicked through and verified.</p>
+          <div class="prompt-card card"><div class="prompt-bar"><span>Prompt 01 · individuality and grading</span><button class="copy-btn" type="button" data-copy="prompt-deepwiki-1">Copy</button></div><pre id="prompt-deepwiki-1">How does Labtainers make each student's lab instance unique, and how does grading later verify a submission came from that student?</pre></div>
+          <details><summary>Answer key · click to self-check</summary><div class="answer"><ul>
+            <li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/lab_bin/ParameterParser.py#L613-L625">scripts/labtainer-student/lab_bin/ParameterParser.py:613-625</a> seeds the RNG from the lab instance seed.</li>
+            <li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/lab_bin/ParameterParser.py#L63-L84">ParameterParser.py:63-84</a> derives the MD5 watermark and writes <code>.local/.watermark</code>.</li>
+            <li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/instructor.py#L180-L186">scripts/labtainer-instructor/assess_bin/instructor.py:180-186</a> independently recomputes the expected watermark for plagiarism detection.</li>
+            <li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/labs/dmz-example/config/start.config#L12">labs/dmz-example/config/start.config:12</a> holds the master seed.</li>
+          </ul></div></details>
+
+          <div class="prompt-card card"><div class="prompt-bar"><span>Prompt 02 · grading pipeline</span><button class="copy-btn" type="button" data-copy="prompt-deepwiki-2">Copy</button></div><pre id="prompt-deepwiki-2">Walk me through the grading pipeline: how does a student artifact become a score?</pre></div>
+          <details><summary>Answer key · click to self-check</summary><div class="answer"><ul>
+            <li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/ResultParser.py#L112-L145">scripts/labtainer-instructor/assess_bin/ResultParser.py:112-145</a> and <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/ResultParser.py#L223-L260">:223-260</a> validate result keys and <code>TOKEN</code>/<code>CONTAINS</code>/<code>PARAM</code>/<code>LINE</code> types.</li>
+            <li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/ResultParser.py#L1128-L1157">ResultParser.py:1128-1157</a> reads the full <code>results.config</code>.</li>
+            <li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/GoalsParser.py#L73-L130">GoalsParser.py:73-130</a> resolves <code>answer=</code>, <code>parameter.*</code>, and <code>result.*</code>.</li>
+            <li>Examples: <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/labs/acl/instr_config/results.config#L7-L21">labs/acl/instr_config/results.config:7-21</a> and <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/labs/acl/instr_config/goals.config#L8-L13">labs/acl/instr_config/goals.config:8-13</a>.</li>
+          </ul></div></details>
+
+          <div class="prompt-card card"><div class="prompt-bar"><span>Prompt 03 · start.config</span><button class="copy-btn" type="button" data-copy="prompt-deepwiki-3">Copy</button></div><pre id="prompt-deepwiki-3">What exactly does start.config control, and what happens if a required field is missing?</pre></div>
+          <details><summary>Answer key · click to self-check</summary><div class="answer"><ul>
+            <li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/bin/ParseStartConfig.py#L202-L278">scripts/labtainer-student/bin/ParseStartConfig.py:202-278</a> handles parsing.</li>
+            <li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/bin/ParseStartConfig.py#L280-L300">:280-300</a> validates the master seed, networks, and containers; <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/bin/ParseStartConfig.py#L304-L365">:304-365</a> derives names, inherited credentials, and defaults.</li>
+            <li>Example: <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/labs/arp-spoof/config/start.config#L12-L22">labs/arp-spoof/config/start.config:12-22</a>, <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/labs/arp-spoof/config/start.config#L31-L41">:31-41</a>, <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/labs/arp-spoof/config/start.config#L70-L100">:70-100</a>.</li>
+          </ul></div></details>
+          <details><summary>Stretch questions</summary><div class="answer"><ul>
+            <li>How are student shell commands captured for grading? <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/lab_sys/usr/sbin/capinout.sh#L11-L15">capinout.sh:11-15</a>, <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/lab_sys/usr/sbin/capinout.sh#L189-L205">:189-205</a>; <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/lab_bin/bash-pre-capinout.sh#L203-L220">bash-pre-capinout.sh:203-220</a>, <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/lab_bin/bash-pre-capinout.sh#L288-L324">:288-324</a>.</li>
+            <li>How are lab Docker images assembled before build? <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/bin/buildImage.sh#L83-L100">buildImage.sh:83-100</a>, <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/bin/buildImage.sh#L139-L158">:139-158</a>.</li>
+            <li>How does regression testing compare against GOLD results? <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/testsets/bin/smoketest.py#L46-L124">testsets/bin/smoketest.py:46-124</a>; <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/bin/regresstest.py#L43-L94">regresstest.py:43-94</a>; <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/docs/development/testing.md">docs/development/testing.md</a>.</li>
+          </ul></div></details>
+          <div class="callout"><strong>Teaching point:</strong> DeepWiki answers should cite files and lines. Click through them. Grounded citation is the difference between an answer and a guess.</div>
+        </section>
+
+        <section id="sessions" class="station" data-station-section="sessions">
+          <div class="station-header"><div><div class="station-kicker">Station 02 · 6 minutes of user time</div><div class="station-title"><span class="index">02</span><h2>Delegate a real task</h2></div></div><label class="done-label"><input type="checkbox" data-done="sessions"> Mark station done</label></div>
+          <p class="station-intro">Launch this session, then leave it running. The task is an instructor utility that does not exist yet: a coverage inventory for the roughly 50 bundled labs.</p>
+          <div class="prompt-card card"><div class="prompt-bar"><span>Session prompt · copy verbatim</span><button class="copy-btn" type="button" data-copy="prompt-session">Copy</button></div><pre id="prompt-session">Repo: COG-GTM/Labtainers-Devin (branch master).
+
+Add a new instructor utility `scripts/labtainer-instructor/bin/lab_inventory.py` that builds a coverage inventory of every lab in the distribution. For each directory under `labs/`, parse `config/start.config`, `config/parameter.config`, `instr_config/results.config`, and `instr_config/goals.config` and report:
+lab name, container count, network count, the set of parameterization
+operations used (e.g. RAND_REPLACE, HASH_REPLACE), result-token count, goal
+count, and any config file that is missing.
+
+Requirements: Python 3, standard library only, no Docker required to run it.
+Support `--labs-dir` and `--format {table,json,csv}`. Labs missing an optional
+config file must be reported, not crash the run. Reuse the existing parsing
+conventions in `scripts/labtainer-student/bin/ParseStartConfig.py` and
+`scripts/labtainer-instructor/assess_bin/ResultParser.py` rather than inventing
+a new config format.
+
+Verify by running it against the real `labs/` directory and paste the summary
+line (labs scanned, labs with missing config) into the PR description. Open a
+PR against master.</pre></div>
+          <div class="two-col">
+            <div class="mini-card"><h3>While it runs</h3><ul><li>Start the session, then <strong>don't watch it</strong>. Move to Station 3.</li><li>When you return, inspect the plan, shell/editor tabs, and diff.</li><li>Steer mid-run by sending a message instead of restarting.</li></ul></div>
+            <div class="mini-card"><h3>Knowledge compounds</h3><p>If you correct Devin on a repo convention, save it as Knowledge so future sessions in this repo start with it.</p><p>Give context: <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/labs/acl/config/start.config#L40-L41">labs/acl/config/start.config:40-41</a> contains plaintext lab credentials by design. They are teaching artifacts, not a session cleanup target.</p></div>
+          </div>
+        </section>
+
+        <section id="automations" class="station" data-station-section="automations">
+          <div class="station-header"><div><div class="station-kicker">Station 03 · 5 minutes</div><div class="station-title"><span class="index">03</span><h2>Work that happens without you</h2></div></div><label class="done-label"><input type="checkbox" data-done="automations"> Mark station done</label></div>
+          <p class="station-intro">A session is on-demand. An Automation is a trigger plus a prompt. Use it for recurring chores nobody has time for: config drift sweeps, dependency triage, flaky-test digests, and alert triage.</p>
+          <div class="three-col">
+            <div class="mini-card"><h3>Scheduled</h3><p>RFC 5545 rrule, in UTC. Example: every Monday at 16:11 UTC, validate all lab configs and report result tokens that no goal consumes.</p></div>
+            <div class="mini-card"><h3>Event-driven</h3><p>On every new PR to <code>master</code>, check changed <code>start.config</code> files and compare grading fixtures under <code>testsets/labs/</code>.</p></div>
+            <div class="mini-card"><h3>Hands-on</h3><p>Create one scheduled automation with the prompt below. Pick a non-round minute so the schedule is unambiguous.</p></div>
+          </div>
+          <div class="prompt-card card"><div class="prompt-bar"><span>Automation prompt body · copy verbatim</span><button class="copy-btn" type="button" data-copy="prompt-automation">Copy</button></div><pre id="prompt-automation">Repo: COG-GTM/Labtainers-Devin. Weekly lab-config health sweep.
+For every lab under `labs/`, confirm `config/start.config` parses under the
+rules in `scripts/labtainer-student/bin/ParseStartConfig.py` (master seed
+present, at least one network, every container's network reachable), and that
+every result token defined in `instr_config/results.config` is referenced by
+`instr_config/goals.config`. Produce a short report grouped by lab, listing
+only labs with problems, and the specific file and line for each problem.
+If there are no problems, say so in one line. Do not open a PR.</pre></div>
+          <div class="callout"><strong>Practical notes:</strong> schedules are UTC; choose a non-round minute; set an ACU cap under limits; choose run-as (organization identity versus yourself) and understand the permission difference; deliver the result to Slack by selecting a channel.</div>
+        </section>
+
+        <section id="security" class="station" data-station-section="security">
+          <div class="station-header"><div><div class="station-kicker">Station 04 · 6 minutes</div><div class="station-title"><span class="index">04</span><h2>Find real weaknesses</h2></div></div><label class="done-label"><input type="checkbox" data-done="security"> Mark station done</label></div>
+          <p class="station-intro">Labtainers is a security-teaching codebase, so it is a useful scan target. Some findings are intentional teaching artifacts; some are real. Telling them apart is the skill. Ask the scan to stay under <code>scripts/</code> and ignore deliberately vulnerable lab payloads.</p>
+          <div class="prompt-card card"><div class="prompt-bar"><span>Security review prompt · copy verbatim</span><button class="copy-btn" type="button" data-copy="prompt-security">Copy</button></div><pre id="prompt-security">Repo: COG-GTM/Labtainers-Devin. Run a security review of the framework code under `scripts/` only (ignore `labs/`, which contains deliberately vulnerable teaching material). Look for command injection, unsafe shell invocation, weak cryptographic hashing, unsafe temporary file handling, and credential exposure. For each finding give file, line, the concrete attack path, and a minimal fix. Rank by exploitability and explicitly separate findings that are intentional framework behavior from ones that are genuine defects.</pre></div>
+          <details><summary>Answer key · real findings verified in the repo</summary><div class="answer">
+            <h3>Command injection / unsafe shell</h3><ul>
+              <li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/lab_sys/usr/sbin/mynotify.py#L157-L158">mynotify.py:157-158</a> builds <code>pgrep</code> from a basename taken from shell history and runs it with <code>shell=True</code>.</li>
+              <li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/lab_sys/usr/sbin/mynotify.py#L196-L208">mynotify.py:196-208</a> interpolates callback, watched path, user, and command into <code>os.system</code>/<code>Popen(shell=True)</code>.</li>
+              <li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/lab_bin/Student.py#L47-L62">Student.py:47-62</a> uses <code>Popen(shell=True)</code> and <code>os.system</code> on constructed commands.</li>
+              <li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/bin/InspectRemoteReg.py#L136-L179">InspectRemoteReg.py:136-179</a> interpolates image, tag, token, and digest into shell curl commands.</li>
+              <li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/bin/configtest.py#L85-L87">configtest.py:85-87</a> calls <code>subprocess.call(cmd, shell=True)</code>; <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/bin/validate.py#L475-L476">validate.py:475-476</a> calls <code>os.system</code>.</li>
+              <li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/instructor.py#L347">instructor.py:347</a> executes <code>rm -rf</code> with an interpolated directory name: destructive as well as injectable.</li>
+            </ul>
+            <h3>Weak hashing</h3><ul><li>MD5 is used for deterministic identity/watermarking in <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/lab_bin/ParameterParser.py#L63-L84">ParameterParser.py:38,68-70,242-245,313-315</a>, <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/bin/labutils.py#L890">labutils.py:34,890</a>, <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/ResultParser.py#L510">ResultParser.py:40,510</a>, <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/Grader.py#L312">Grader.py:312</a>, and <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/UniqueCheck.py#L191">UniqueCheck.py:38,191</a>. It is not password hashing, but collision resistance still matters for integrity.</li></ul>
+            <h3>Unsafe temporary files</h3><ul>
+              <li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/lab_sys/usr/sbin/capinout.sh#L193-L199">capinout.sh:193-199</a> uses <code>mktemp -u</code> then creates the FIFO, leaving a TOCTOU race window.</li>
+              <li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/bin/buildImage.sh#L89-L92">buildImage.sh:89-92</a> creates a predictable temporary path, removes it, then recreates it.</li>
+            </ul>
+            <h3>Credential and path handling</h3><ul>
+              <li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/lab_bin/parameterize.sh#L68-L86">parameterize.sh:68-86,120,127-129</a> passes passwords as positional arguments and through <code>sudo -S</code>/<code>su -c</code>.</li>
+              <li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/bin/buildImage.sh#L144-L158">buildImage.sh:144-158</a> sends passwords as Docker build args; <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/bin/ParseStartConfig.py#L363-L364">ParseStartConfig.py:363-364</a> defaults an empty password to the username.</li>
+              <li>Hardcoded paths: <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/flask/server.py#L79">flask/server.py:79</a>, <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/instructor.py#L141-L146">instructor.py:141,244-246</a>, and <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/bin/labutils.py#L409-L423">labutils.py:409,423</a>.</li>
+            </ul>
+            <p class="small">False-positive discipline: <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/evalExpress.py#L1-L27">evalExpress.py:1-27</a> looks like eval, but is a restricted AST evaluator. For broader control language, see <a href="https://github.com/COG-GTM/fedreral_security_comliance">STIG / NIST 800-53 guidance</a> and <a href="https://windsurf.com/enterprise/government">government security context</a>.</p>
+          </div></details>
+        </section>
+
+        <section id="review" class="station" data-station-section="review">
+          <div class="station-header"><div><div class="station-kicker">Station 05 · 5 minutes</div><div class="station-title"><span class="index">05</span><h2>Give the PR a second set of eyes</h2></div></div><label class="done-label"><input type="checkbox" data-done="review"> Mark station done</label></div>
+          <p class="station-intro">Return to the PR from Station 2. Devin Review runs automatically on the PR and posts findings with severities at specific lines. A finding is an opinion, not a task list: verify it against the code, then reply in the PR to have Devin address it and push a fix commit.</p>
+          <div class="three-col">
+            <div class="mini-card"><h3>Bug</h3><p>Would the inventory crash on a lab with a missing optional file? Does it count a commented config line?</p></div>
+            <div class="mini-card"><h3>Security</h3><p>Does the report accidentally expose credential values, or use unsafe path handling while scanning?</p></div>
+            <div class="mini-card"><h3>Quality</h3><p>Are CSV fields escaped? Are summary counts derived programmatically rather than hardcoded?</p></div>
+          </div>
+          <div class="callout"><strong>Review habit:</strong> respond to the finding in the PR, not in a separate chat. The conversation, decision, and fix commit stay attached to the change.</div>
+        </section>
+
+        <section class="station" aria-labelledby="wrap-title">
+          <div class="station-header"><div><div class="station-kicker">Wrap-up</div><div class="station-title"><span class="index">+</span><h2 id="wrap-title">What you just did</h2></div></div></div>
+          <div class="wrap-table card"><table class="cap-table"><thead><tr><th>Station</th><th>Workflow payoff</th></tr></thead><tbody>
+            <tr><td>DeepWiki</td><td>Onboarding to an unfamiliar codebase with evidence.</td></tr>
+            <tr><td>Sessions</td><td>Parallel delegation of mission work.</td></tr>
+            <tr><td>Automations</td><td>Unattended recurring chores.</td></tr>
+            <tr><td>Security scanning</td><td>Continuous security posture.</td></tr>
+            <tr><td>Devin Review</td><td>Review throughput without losing rigor.</td></tr>
+          </tbody></table></div>
+          <div class="card" style="margin-top:16px"><h3>Next steps</h3><p>Connect your own repository, index it, and run the same five stations against it. Start with one question whose answer must cite a real file, then delegate a task you would otherwise postpone.</p></div>
+        </section>
+
+        <details class="facilitator"><summary>Facilitator notes</summary><div class="answer">
+          <ul>
+            <li><strong>Run sheet:</strong> 0-3 orientation, 3-8 DeepWiki, 8-14 launch session, 14-19 automation while it runs, 19-25 security scan, 25-30 review the PR and wrap. Start the Station 2 session before Station 3.</li>
+            <li><strong>Common snags:</strong> repo not indexed; automation entered in local time instead of UTC; user watches the Station 2 session instead of moving on.</li>
+            <li><strong>Variants:</strong> for two people, one person steers the session while the other creates the automation. For 15 minutes, keep Stations 1, 2, and 5.</li>
+          </ul>
+        </div></details>
+
+        <footer class="footer"><strong>Cognition AI Platform — The world's first AI software engineer + agentic IDE</strong><span>Built for a grounded, hands-on workshop.</span></footer>
+      </main>
+    </div>
+  </div>
+  <div id="live-region" class="sr-only" aria-live="polite"></div>
+  <script>
+    (() => {
+      "use strict";
+      const KEY = "cognition-intro-to-devin-labtainers-v1";
+      const stationIds = ["orientation", "deepwiki", "sessions", "automations", "security", "review"];
+      const state = JSON.parse(localStorage.getItem(KEY) || "{}");
+      state.done = state.done || {};
+      state.checks = state.checks || {};
+      state.remaining = Number.isFinite(state.remaining) ? state.remaining : 1800;
+      state.running = false;
+      let interval = null;
+      const $ = (s, root = document) => root.querySelector(s);
+      const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+      const live = $("#live-region");
+      function save() { localStorage.setItem(KEY, JSON.stringify({ done: state.done, checks: state.checks, remaining: state.remaining })); }
+      function announce(message) { live.textContent = ""; window.setTimeout(() => { live.textContent = message; }, 20); }
+      function formatTime(seconds) {
+        const safe = Math.max(0, Math.floor(seconds));
+        return String(Math.floor(safe / 60)).padStart(2, "0") + ":" + String(safe % 60).padStart(2, "0");
+      }
+      function renderTimer() {
+        $("#timer-value").textContent = formatTime(state.remaining);
+        document.title = state.remaining ? "Intro to Devin · " + formatTime(state.remaining) : "Time's up · Intro to Devin";
+        $("#timer-toggle").textContent = state.running ? "Pause" : "Start";
+      }
+      function renderProgress() {
+        const count = stationIds.filter(id => state.done[id]).length;
+        $("#progress").value = count;
+        $("#progress-label").textContent = count + " / " + stationIds.length;
+      }
+      function renderState() {
+        $$("[data-done]").forEach(input => { input.checked = !!state.done[input.dataset.done]; });
+        $$("[data-check]").forEach(input => { input.checked = !!state.checks[input.dataset.check]; });
+        renderProgress(); renderTimer();
+      }
+      function toggleTimer() {
+        state.running = !state.running;
+        if (state.running) {
+          if (state.remaining <= 0) state.remaining = 1800;
+          interval = window.setInterval(() => {
+            state.remaining -= 1;
+            if (state.remaining <= 0) {
+              state.remaining = 0; state.running = false; window.clearInterval(interval);
+              announce("Time is up.");
+            }
+            renderTimer(); save();
+          }, 1000);
+        } else if (interval) { window.clearInterval(interval); interval = null; }
+        renderTimer(); save();
+      }
+      function resetTimer() {
+        state.running = false; state.remaining = 1800;
+        if (interval) window.clearInterval(interval);
+        interval = null; renderTimer(); save(); announce("Timer reset to 30 minutes.");
+      }
+      function resetExercise() {
+        if (!window.confirm("Reset station progress, checklist state, and timer?")) return;
+        state.done = {}; state.checks = {}; state.remaining = 1800; state.running = false;
+        if (interval) window.clearInterval(interval);
+        interval = null; renderState(); save(); announce("Exercise reset.");
+      }
+      async function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text); return;
+        }
+        const area = document.createElement("textarea");
+        area.value = text; area.setAttribute("readonly", "");
+        area.style.position = "fixed"; area.style.opacity = "0";
+        document.body.appendChild(area); area.select();
+        const ok = document.execCommand("copy"); area.remove();
+        if (!ok) throw new Error("Copy command failed");
+      }
+      $$("[data-done]").forEach(input => input.addEventListener("change", () => {
+        state.done[input.dataset.done] = input.checked; save(); renderProgress();
+        announce(input.checked ? "Station marked done." : "Station marked not done.");
+      }));
+      $$("[data-check]").forEach(input => input.addEventListener("change", () => {
+        state.checks[input.dataset.check] = input.checked; save();
+      }));
+      $$("#timer-toggle").forEach(button => button.addEventListener("click", toggleTimer));
+      $("#timer-reset").addEventListener("click", resetTimer);
+      $("#exercise-reset").addEventListener("click", resetExercise);
+      $$(".copy-btn").forEach(button => button.addEventListener("click", async () => {
+        const source = document.getElementById(button.dataset.copy);
+        const original = button.textContent;
+        try {
+          await copyText(source.textContent);
+          button.textContent = "Copied"; button.setAttribute("aria-label", "Copied prompt text");
+          announce("Prompt copied to clipboard.");
+          window.setTimeout(() => { button.textContent = original; }, 1600);
+        } catch (error) {
+          button.textContent = "Select & copy"; announce("Clipboard unavailable. Select the prompt text and copy it.");
+          window.setTimeout(() => { button.textContent = original; }, 1800);
+        }
+      }));
+      const sections = $$("[data-station-section]");
+      const navLinks = $$("[data-station]");
+      const observer = new IntersectionObserver(entries => {
+        const visible = entries.filter(entry => entry.isIntersecting).sort((a,b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (!visible) return;
+        navLinks.forEach(link => link.setAttribute("aria-current", link.dataset.station === visible.target.dataset.stationSection ? "true" : "false"));
+      }, { rootMargin: "-18% 0px -68% 0px", threshold: [0, .15, .5] });
+      sections.forEach(section => observer.observe(section));
+      renderState();
+    })();
+  </script>
+</body>
+</html>
