@@ -99,7 +99,7 @@
     .progress-head { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
     progress { width: 100%; height: 6px; margin-top: 9px; accent-color: var(--green); }
     main { min-width: 0; padding: 0 5.5% 90px; }
-    .hero { position: relative; overflow: hidden; padding: 74px 0 64px; border-bottom: 1px solid var(--border); }
+    .hero { position: relative; overflow: hidden; padding: 74px 0 64px; border-bottom: 1px solid var(--border); scroll-margin-top: 88px; }
     .hero::after {
       content: ""; position: absolute; width: 510px; height: 380px; right: -160px; top: -90px;
       background: radial-gradient(circle, rgba(2,148,222,.22), rgba(57,105,202,.11) 38%, transparent 70%);
@@ -202,6 +202,7 @@
       p, .answer, .mini-card ul, .small { color: #333; }
       details { break-inside: avoid; }
       details:not([open]) > *:not(summary) { display: block; }
+      details:not([open])::details-content { content-visibility: visible; }
       a { color: #111; }
       .station { padding-top: 25px; break-before: auto; }
     }
@@ -439,16 +440,27 @@ If there are no problems, say so in one line. Do not open a PR.</pre></div>
       "use strict";
       const KEY = "cognition-intro-to-devin-labtainers-v1";
       const stationIds = ["orientation", "deepwiki", "sessions", "automations", "security", "review"];
-      const state = JSON.parse(localStorage.getItem(KEY) || "{}");
-      state.done = state.done || {};
-      state.checks = state.checks || {};
+      const originalTitle = document.title;
+      const state = { done: {}, checks: {}, remaining: 1800 };
+      try {
+        const stored = window.localStorage.getItem(KEY);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (parsed && typeof parsed === "object") Object.assign(state, parsed);
+        }
+      } catch (error) {}
+      state.done = state.done && typeof state.done === "object" ? state.done : {};
+      state.checks = state.checks && typeof state.checks === "object" ? state.checks : {};
       state.remaining = Number.isFinite(state.remaining) ? state.remaining : 1800;
       state.running = false;
       let interval = null;
+      let printDetailsState = [];
       const $ = (s, root = document) => root.querySelector(s);
       const $$ = (s, root = document) => [...root.querySelectorAll(s)];
       const live = $("#live-region");
-      function save() { localStorage.setItem(KEY, JSON.stringify({ done: state.done, checks: state.checks, remaining: state.remaining })); }
+      function save() {
+        try { window.localStorage.setItem(KEY, JSON.stringify({ done: state.done, checks: state.checks, remaining: state.remaining })); } catch (error) {}
+      }
       function announce(message) { live.textContent = ""; window.setTimeout(() => { live.textContent = message; }, 20); }
       function formatTime(seconds) {
         const safe = Math.max(0, Math.floor(seconds));
@@ -456,7 +468,7 @@ If there are no problems, say so in one line. Do not open a PR.</pre></div>
       }
       function renderTimer() {
         $("#timer-value").textContent = formatTime(state.remaining);
-        document.title = state.remaining ? "Intro to Devin · " + formatTime(state.remaining) : "Time's up · Intro to Devin";
+        document.title = state.running ? "Intro to Devin · " + formatTime(state.remaining) : originalTitle;
         $("#timer-toggle").textContent = state.running ? "Pause" : "Start";
       }
       function renderProgress() {
@@ -516,19 +528,23 @@ If there are no problems, say so in one line. Do not open a PR.</pre></div>
       $$("#timer-toggle").forEach(button => button.addEventListener("click", toggleTimer));
       $("#timer-reset").addEventListener("click", resetTimer);
       $("#exercise-reset").addEventListener("click", resetExercise);
-      $$(".copy-btn").forEach(button => button.addEventListener("click", async () => {
-        const source = document.getElementById(button.dataset.copy);
+      $$(".copy-btn").forEach(button => {
         const original = button.textContent;
-        try {
-          await copyText(source.textContent);
-          button.textContent = "Copied"; button.setAttribute("aria-label", "Copied prompt text");
-          announce("Prompt copied to clipboard.");
-          window.setTimeout(() => { button.textContent = original; }, 1600);
-        } catch (error) {
-          button.textContent = "Select & copy"; announce("Clipboard unavailable. Select the prompt text and copy it.");
-          window.setTimeout(() => { button.textContent = original; }, 1800);
-        }
-      }));
+        let restoreTimer = null;
+        button.addEventListener("click", async () => {
+          const source = document.getElementById(button.dataset.copy);
+          if (restoreTimer) window.clearTimeout(restoreTimer);
+          try {
+            await copyText(source.textContent);
+            button.textContent = "Copied"; button.setAttribute("aria-label", "Copied prompt text");
+            announce("Prompt copied to clipboard.");
+            restoreTimer = window.setTimeout(() => { button.textContent = original; }, 1600);
+          } catch (error) {
+            button.textContent = "Select & copy"; announce("Clipboard unavailable. Select the prompt text and copy it.");
+            restoreTimer = window.setTimeout(() => { button.textContent = original; }, 1800);
+          }
+        });
+      });
       const sections = $$("[data-station-section]");
       const navLinks = $$("[data-station]");
       const observer = new IntersectionObserver(entries => {
@@ -537,6 +553,15 @@ If there are no problems, say so in one line. Do not open a PR.</pre></div>
         navLinks.forEach(link => link.setAttribute("aria-current", link.dataset.station === visible.target.dataset.stationSection ? "true" : "false"));
       }, { rootMargin: "-18% 0px -68% 0px", threshold: [0, .15, .5] });
       sections.forEach(section => observer.observe(section));
+      const details = $$("details");
+      window.addEventListener("beforeprint", () => {
+        printDetailsState = details.map(detail => detail.open);
+        details.forEach(detail => { detail.open = true; });
+      });
+      window.addEventListener("afterprint", () => {
+        details.forEach((detail, index) => { detail.open = !!printDetailsState[index]; });
+        printDetailsState = [];
+      });
       renderState();
     })();
   </script>
