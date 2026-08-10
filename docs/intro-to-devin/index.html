@@ -40,6 +40,7 @@
       background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
       background-size: 50px 50px;
+      -webkit-mask-image: linear-gradient(to bottom, black, transparent 85%);
       mask-image: linear-gradient(to bottom, black, transparent 85%);
     }
     a { color: #7fc8ff; text-decoration-color: rgba(127,200,255,.35); }
@@ -109,6 +110,7 @@
       linear-gradient(30deg, transparent 45%, rgba(33,193,154,.42) 46%, rgba(33,193,154,.42) 49%, transparent 50%),
       linear-gradient(150deg, transparent 45%, rgba(57,105,202,.42) 46%, rgba(57,105,202,.42) 49%, transparent 50%);
       background-size: 44px 76px; background-position: 0 0, 22px 38px;
+      -webkit-mask-image: linear-gradient(90deg, transparent, black 18%, black 80%, transparent);
       mask-image: linear-gradient(90deg, transparent, black 18%, black 80%, transparent);
     }
     .eyebrow { color: var(--green); font: 700 11px/1.2 ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; }
@@ -549,7 +551,7 @@ If there are no problems, say so in one line. Do not open a PR.</pre></div>
       }
       async function copyText(text) {
         if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(text); return;
+          try { await navigator.clipboard.writeText(text); return; } catch (error) {}
         }
         const area = document.createElement("textarea");
         area.value = text; area.setAttribute("readonly", "");
