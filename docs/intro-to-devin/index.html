@@ -338,20 +338,12 @@
           <div class="prompt-card card"><div class="prompt-bar"><span>Session prompt · copy verbatim</span><button class="copy-btn" type="button" data-copy="prompt-session">Copy</button></div><pre id="prompt-session">Repo: COG-GTM/Labtainers-Devin (branch master).
 
 Add a new instructor utility `scripts/labtainer-instructor/bin/lab_inventory.py` that builds a coverage inventory of every lab in the distribution. For each directory under `labs/`, parse `config/start.config`, `config/parameter.config`, `instr_config/results.config`, and `instr_config/goals.config` and report:
-lab name, container count, network count, the set of parameterization
-operations used (e.g. RAND_REPLACE, HASH_REPLACE), result-token count, goal
-count, and any config file that is missing.
 
-Requirements: Python 3, standard library only, no Docker required to run it.
-Support `--labs-dir` and `--format {table,json,csv}`. Labs missing an optional
-config file must be reported, not crash the run. Reuse the existing parsing
-conventions in `scripts/labtainer-student/bin/ParseStartConfig.py` and
-`scripts/labtainer-instructor/assess_bin/ResultParser.py` rather than inventing
-a new config format.
+lab name, container count, network count, the set of parameterization operations used (e.g. RAND_REPLACE, HASH_REPLACE), result-token count, goal count, and any config file that is missing.
 
-Verify by running it against the real `labs/` directory and paste the summary
-line (labs scanned, labs with missing config) into the PR description. Open a
-PR against master.</pre></div>
+Requirements: Python 3, standard library only, no Docker required to run it. Support `--labs-dir` and `--format {table,json,csv}`. Labs missing an optional config file must be reported, not crash the run. Reuse the existing parsing conventions in `scripts/labtainer-student/bin/ParseStartConfig.py` and `scripts/labtainer-instructor/assess_bin/ResultParser.py` rather than inventing a new config format.
+
+Verify by running it against the real `labs/` directory and paste the summary line (labs scanned, labs with missing config) into the PR description. Open a PR against master.</pre></div>
           <div class="two-col">
             <div class="mini-card"><h3>While it runs</h3><ul><li>Start the session, then <strong>don't watch it</strong>. Move to Station 3.</li><li>When you return, inspect the plan, shell/editor tabs, and diff.</li><li>Steer mid-run by sending a message instead of restarting.</li></ul></div>
             <div class="mini-card"><h3>Knowledge compounds</h3><p>If you correct Devin on a repo convention, save it as Knowledge so future sessions in this repo start with it.</p><p>Give context: <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/labs/acl/config/start.config#L40-L41">labs/acl/config/start.config:40-41</a> contains plaintext lab credentials by design. They are teaching artifacts, not a session cleanup target.</p></div>
@@ -367,12 +359,9 @@ PR against master.</pre></div>
             <div class="mini-card"><h3>Hands-on</h3><p>Create one scheduled automation with the prompt below. Pick a non-round minute so the schedule is unambiguous.</p></div>
           </div>
           <div class="prompt-card card"><div class="prompt-bar"><span>Automation prompt body · copy verbatim</span><button class="copy-btn" type="button" data-copy="prompt-automation">Copy</button></div><pre id="prompt-automation">Repo: COG-GTM/Labtainers-Devin. Weekly lab-config health sweep.
-For every lab under `labs/`, confirm `config/start.config` parses under the
-rules in `scripts/labtainer-student/bin/ParseStartConfig.py` (master seed
-present, at least one network, every container's network reachable), and that
-every result token defined in `instr_config/results.config` is referenced by
-`instr_config/goals.config`. Produce a short report grouped by lab, listing
-only labs with problems, and the specific file and line for each problem.
+
+For every lab under `labs/`, confirm `config/start.config` parses under the rules in `scripts/labtainer-student/bin/ParseStartConfig.py` (master seed present, at least one network, every container's network reachable), and that every result token defined in `instr_config/results.config` is referenced by `instr_config/goals.config`. Produce a short report grouped by lab, listing only labs with problems, and the specific file and line for each problem.
+
 If there are no problems, say so in one line. Do not open a PR.</pre></div>
           <div class="callout"><strong>Practical notes:</strong> schedules are UTC; choose a non-round minute; set an ACU cap under limits; choose run-as (organization identity versus yourself) and understand the permission difference; deliver the result to Slack by selecting a channel.</div>
         </section>
@@ -390,15 +379,15 @@ If there are no problems, say so in one line. Do not open a PR.</pre></div>
               <li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/bin/configtest.py#L85-L87">configtest.py:85-87</a> calls <code>subprocess.call(cmd, shell=True)</code>; <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/bin/validate.py#L475-L476">validate.py:475-476</a> calls <code>os.system</code>.</li>
               <li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/instructor.py#L347">instructor.py:347</a> executes <code>rm -rf</code> with an interpolated directory name: destructive as well as injectable.</li>
             </ul>
-            <h3>Weak hashing</h3><ul><li>MD5 is used for deterministic identity/watermarking in <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/lab_bin/ParameterParser.py#L63-L84">ParameterParser.py:38,68-70,242-245,313-315</a>, <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/bin/labutils.py#L890">labutils.py:34,890</a>, <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/ResultParser.py#L510">ResultParser.py:40,510</a>, <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/Grader.py#L312">Grader.py:312</a>, and <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/UniqueCheck.py#L191">UniqueCheck.py:38,191</a>. It is not password hashing, but collision resistance still matters for integrity.</li></ul>
+            <h3>Weak hashing</h3><ul><li>MD5 is used for deterministic identity/watermarking in <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/lab_bin/ParameterParser.py#L38">ParameterParser.py:38</a>, <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/lab_bin/ParameterParser.py#L68-L70">:68-70</a>, <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/lab_bin/ParameterParser.py#L242-L245">:242-245</a>, and <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/lab_bin/ParameterParser.py#L313-L315">:313-315</a>; <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/bin/labutils.py#L34">labutils.py:34</a> and <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/bin/labutils.py#L890">:890</a>; <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/ResultParser.py#L40">ResultParser.py:40</a> and <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/ResultParser.py#L510">:510</a>; <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/Grader.py#L312">Grader.py:312</a>; and <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/UniqueCheck.py#L38">UniqueCheck.py:38</a> and <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/UniqueCheck.py#L191">:191</a>. It is not password hashing, but collision resistance still matters for integrity.</li></ul>
             <h3>Unsafe temporary files</h3><ul>
               <li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/lab_sys/usr/sbin/capinout.sh#L193-L199">capinout.sh:193-199</a> uses <code>mktemp -u</code> then creates the FIFO, leaving a TOCTOU race window.</li>
               <li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/bin/buildImage.sh#L89-L92">buildImage.sh:89-92</a> creates a predictable temporary path, removes it, then recreates it.</li>
             </ul>
             <h3>Credential and path handling</h3><ul>
-              <li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/lab_bin/parameterize.sh#L68-L86">parameterize.sh:68-86,120,127-129</a> passes passwords as positional arguments and through <code>sudo -S</code>/<code>su -c</code>.</li>
+              <li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/lab_bin/parameterize.sh#L68-L86">parameterize.sh:68-86</a>, <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/lab_bin/parameterize.sh#L120">:120</a>, and <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/lab_bin/parameterize.sh#L127-L129">:127-129</a> pass passwords as positional arguments and through <code>sudo -S</code>/<code>su -c</code>.</li>
               <li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/bin/buildImage.sh#L144-L158">buildImage.sh:144-158</a> sends passwords as Docker build args; <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/bin/ParseStartConfig.py#L363-L364">ParseStartConfig.py:363-364</a> defaults an empty password to the username.</li>
-              <li>Hardcoded paths: <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/flask/server.py#L79">flask/server.py:79</a>, <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/instructor.py#L141-L146">instructor.py:141,244-246</a>, and <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/bin/labutils.py#L409-L423">labutils.py:409,423</a>.</li>
+              <li>Hardcoded paths: <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/flask/server.py#L79">flask/server.py:79</a>, <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/instructor.py#L141">instructor.py:141</a> and <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/instructor.py#L244-L246">:244-246</a>, and <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/bin/labutils.py#L409">labutils.py:409</a> and <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/bin/labutils.py#L423">:423</a>.</li>
             </ul>
             <p class="small">False-positive discipline: <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/evalExpress.py#L1-L27">evalExpress.py:1-27</a> looks like eval, but is a restricted AST evaluator. For broader control language, see <a href="https://github.com/COG-GTM/fedreral_security_comliance">STIG / NIST 800-53 guidance</a> and <a href="https://windsurf.com/enterprise/government">government security context</a>.</p>
           </div></details>
@@ -411,6 +400,10 @@ If there are no problems, say so in one line. Do not open a PR.</pre></div>
             <div class="mini-card"><h3>Bug</h3><p>Would the inventory crash on a lab with a missing optional file? Does it count a commented config line?</p></div>
             <div class="mini-card"><h3>Security</h3><p>Does the report accidentally expose credential values, or use unsafe path handling while scanning?</p></div>
             <div class="mini-card"><h3>Quality</h3><p>Are CSV fields escaped? Are summary counts derived programmatically rather than hardcoded?</p></div>
+          </div>
+          <div class="two-col" style="margin-top:16px">
+            <div class="mini-card"><h3>Configurable delivery</h3><p>Devin Review is configurable: choose which severities get delivered to sessions and which repositories are enrolled.</p></div>
+            <div class="mini-card"><h3>Persistent conventions</h3><p>Encode repo conventions as Knowledge so review enforces them on every future PR.</p></div>
           </div>
           <div class="callout"><strong>Review habit:</strong> respond to the finding in the PR, not in a separate chat. The conversation, decision, and fix commit stay attached to the change.</div>
         </section>
@@ -432,10 +425,11 @@ If there are no problems, say so in one line. Do not open a PR.</pre></div>
             <li><strong>Run sheet:</strong> 0-3 orientation, 3-8 DeepWiki, 8-14 launch session, 14-19 automation while it runs, 19-25 security scan, 25-30 review the PR and wrap. Start the Station 2 session before Station 3.</li>
             <li><strong>Common snags:</strong> repo not indexed; automation entered in local time instead of UTC; user watches the Station 2 session instead of moving on.</li>
             <li><strong>Variants:</strong> for two people, one person steers the session while the other creates the automation. For 15 minutes, keep Stations 1, 2, and 5.</li>
+            <li><strong>Self-paced:</strong> run the Station 2 session first, then read Station 1 while it works. Return to the session when you reach Station 5.</li>
           </ul>
         </div></details>
 
-        <footer class="footer"><strong>Cognition AI Platform — The world's first AI software engineer + agentic IDE</strong><span>Built for a grounded, hands-on workshop.</span></footer>
+        <footer class="footer"><strong>Cognition AI Platform — The world's first AI software engineer + agentic IDE</strong><span><a href="https://cognition.ai">cognition.ai</a> · Built for a grounded, hands-on workshop.</span></footer>
       </main>
     </div>
   </div>
