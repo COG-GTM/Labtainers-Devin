@@ -390,7 +390,7 @@ If there are no problems, say so in one line. Do not open a PR.</pre></div>
               <li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/bin/buildImage.sh#L144-L158">buildImage.sh:144-158</a> sends passwords as Docker build args; <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/bin/ParseStartConfig.py#L363-L364">ParseStartConfig.py:363-364</a> defaults an empty password to the username.</li>
               <li>Hardcoded paths: <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/flask/server.py#L79">flask/server.py:79</a>, <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/instructor.py#L141">instructor.py:141</a> and <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/instructor.py#L244-L246">:244-246</a>, and <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/bin/labutils.py#L409">labutils.py:409</a> and <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/bin/labutils.py#L423">:423</a>.</li>
             </ul>
-            <p class="small">False-positive discipline: <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/evalExpress.py#L1-L27">evalExpress.py:1-27</a> looks like eval, but is a restricted AST evaluator. For broader control language, see <a href="https://github.com/COG-GTM/fedreral_security_comliance">STIG / NIST 800-53 guidance</a> and <a href="https://windsurf.com/enterprise/government">government security context</a>.</p>
+            <p class="small">False-positive discipline: <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/evalExpress.py#L1-L27">evalExpress.py:1-27</a> looks like eval, but is a restricted AST evaluator. For broader control language, see <a href="https://github.com/COG-GTM/federal_security_compliance">STIG / NIST 800-53 guidance</a> and <a href="https://windsurf.com/enterprise/government">government security context</a>.</p>
           </div></details>
         </section>
 
@@ -462,7 +462,6 @@ If there are no problems, say so in one line. Do not open a PR.</pre></div>
       let interval = null;
       let deadline = null;
       let lastTimerSaveAt = 0;
-      let printDetailsState = [];
       const $ = (s, root = document) => root.querySelector(s);
       const $$ = (s, root = document) => [...root.querySelectorAll(s)];
       const live = $("#live-region");
@@ -571,7 +570,13 @@ If there are no problems, say so in one line. Do not open a PR.</pre></div>
       $("#exercise-reset").addEventListener("click", resetExercise);
       $$(".copy-btn").forEach(button => {
         const original = button.textContent;
+        const originalAriaLabel = button.getAttribute("aria-label");
         let restoreTimer = null;
+        const restoreButton = () => {
+          button.textContent = original;
+          if (originalAriaLabel === null) button.removeAttribute("aria-label");
+          else button.setAttribute("aria-label", originalAriaLabel);
+        };
         button.addEventListener("click", async () => {
           if (restoreTimer) window.clearTimeout(restoreTimer);
           try {
@@ -580,10 +585,10 @@ If there are no problems, say so in one line. Do not open a PR.</pre></div>
             await copyText(source.textContent);
             button.textContent = "Copied"; button.setAttribute("aria-label", "Copied prompt text");
             announce("Prompt copied to clipboard.");
-            restoreTimer = window.setTimeout(() => { button.textContent = original; }, 1600);
+            restoreTimer = window.setTimeout(restoreButton, 1600);
           } catch (error) {
             button.textContent = "Select & copy"; announce("Clipboard unavailable. Select the prompt text and copy it.");
-            restoreTimer = window.setTimeout(() => { button.textContent = original; }, 1800);
+            restoreTimer = window.setTimeout(restoreButton, 1800);
           }
         });
       });
@@ -596,14 +601,29 @@ If there are no problems, say so in one line. Do not open a PR.</pre></div>
       }, { rootMargin: "-18% 0px -68% 0px", threshold: [0, .15, .5] });
       sections.forEach(section => observer.observe(section));
       const details = $$("details");
+      let printDetailsState = null;
+      const restorePrintDetails = () => {
+        if (printDetailsState === null) return;
+        details.forEach((detail, index) => { detail.open = !!printDetailsState[index]; });
+        printDetailsState = null;
+      };
       window.addEventListener("beforeprint", () => {
+        if (printDetailsState !== null) return;
         printDetailsState = details.map(detail => detail.open);
         details.forEach(detail => { detail.open = true; });
       });
-      window.addEventListener("afterprint", () => {
-        if (!printDetailsState.length) return;
-        details.forEach((detail, index) => { detail.open = !!printDetailsState[index]; });
-        printDetailsState = [];
+      window.addEventListener("afterprint", restorePrintDetails);
+      const printMedia = window.matchMedia("print");
+      const handlePrintMediaChange = event => { if (!event.matches) restorePrintDetails(); };
+      if (printMedia.addEventListener) printMedia.addEventListener("change", handlePrintMediaChange);
+      else printMedia.addListener(handlePrintMediaChange);
+      function saveForLifecycle() {
+        if (state.running) updateTimer();
+        save();
+      }
+      window.addEventListener("pagehide", saveForLifecycle);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") saveForLifecycle();
       });
       renderState();
     })();
