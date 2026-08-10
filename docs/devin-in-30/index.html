@@ -5,6 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a0a0f">
   <title>Devin in 30 · Labtainers</title>
+  <script>
+    (() => {
+      const KEY = "cognition-devin-in-30-labtainers-v2";
+      const resolveTheme = choice => choice === "light" || choice === "dark"
+        ? choice
+        : window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      let choice = null;
+      try {
+        const stored = window.localStorage.getItem(KEY);
+        const parsed = stored ? JSON.parse(stored) : null;
+        choice = parsed && (parsed.theme === "light" || parsed.theme === "dark") ? parsed.theme : null;
+      } catch (error) {}
+      window.__resolveDevinTheme = resolveTheme;
+      document.documentElement.dataset.theme = resolveTheme(choice);
+    })();
+  </script>
   <style>
     :root {
       color-scheme: dark;
@@ -257,7 +273,7 @@
 
         <section id="deepwiki" class="station" data-station-section="deepwiki">
           <div class="station-header"><div><div class="station-kicker">Station 01 · 5 minutes</div><div class="station-title"><span class="index">01</span><h2>Ask a codebase you have never seen</h2></div></div><label class="done-label"><input type="checkbox" autocomplete="off" data-done="deepwiki"> Mark station done</label></div>
-          <p class="station-intro">DeepWiki is the generated map of a repository: architecture notes, diagrams, and links back to source. Ask Devin uses that context plus code search. You do not need to guess where to type—the steps below take you there.</p>
+          <p class="station-intro">DeepWiki is the generated map of a repository: architecture notes, diagrams, and links back to source. Ask Devin uses that context plus code search. You do not need to guess where to type—the steps below take you there. For a public GitHub repository, <a href="https://deepwiki.com">DeepWiki.com</a> is a free, basic docs-and-Q&amp;A version to try before connecting a repo; the full Ask experience is in the Devin app.</p>
           <div class="two-col">
             <div class="mini-card"><h3>First, check indexing</h3><ol class="click-path"><li>Open <a href="https://app.devin.ai">app.devin.ai</a> and choose <strong>Settings</strong>.</li><li>Open <strong>Repositories</strong>, find <code>COG-GTM/Labtainers-Devin</code>, and look for its indexed branches.</li><li>If it is not indexed, use <a href="https://docs.devin.ai/onboard-devin/index-repo">Index a Repository</a> before continuing.</li></ol></div>
             <div class="mini-card"><h3>Then open the codebase view</h3><ol class="click-path"><li>Choose <strong>DeepWiki</strong> in the Devin sidebar, or open <a href="https://app.devin.ai/wiki">the Wiki view</a>.</li><li>Select the Labtainers repository.</li><li>From the wiki page, use the Ask input at the bottom, or open <a href="https://app.devin.ai/search">Ask Devin</a> and select the same repo.</li></ol></div>
@@ -339,7 +355,6 @@ If there are no problems, say so in one line. Do not open a PR.</pre></div>
       "use strict";
       const KEY = "cognition-devin-in-30-labtainers-v2";
       const stationIds = ["orientation", "deepwiki", "sessions", "automations", "security", "review"];
-      const originalTitle = document.title;
       const state = { done: {}, checks: {}, theme: null };
       const $ = (selector, root = document) => root.querySelector(selector);
       const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -361,18 +376,15 @@ If there are no problems, say so in one line. Do not open a PR.</pre></div>
         live.textContent = "";
         window.setTimeout(() => { live.textContent = message; }, 20);
       }
-      function preferredTheme() {
-        return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-      }
-      function activeTheme() { return state.theme || preferredTheme(); }
+      function activeTheme() { return window.__resolveDevinTheme(state.theme); }
       function renderTheme() {
         const theme = activeTheme();
         document.documentElement.dataset.theme = theme;
+        $("meta[name=\"theme-color\"]").setAttribute("content", theme === "light" ? "#f4f5f7" : "#0a0a0f");
         const toggle = $("#theme-toggle");
         toggle.textContent = theme === "light" ? "Dark mode" : "Light mode";
         toggle.setAttribute("aria-label", "Switch to " + (theme === "light" ? "dark" : "light") + " mode");
-        toggle.setAttribute("aria-pressed", state.theme !== null ? "true" : "false");
-        document.title = originalTitle;
+        toggle.setAttribute("aria-pressed", theme === "light" ? "true" : "false");
       }
       function renderProgress() {
         const count = stationIds.filter(id => state.done[id]).length;
