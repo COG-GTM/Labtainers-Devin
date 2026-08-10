@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Devin in 30 · Labtainers</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a0a0f;
+      --fg: #fafafa;
+      --card: #18181b;
+      --card-raised: #202027;
+      --border: #303038;
+      --muted: #b4b4be;
+      --quiet: #858590;
+      --blue: #76a5ff;
+      --green: #42d6b0;
+      --cyan: #45b9ec;
+      --code-bg: #111116;
+      --code-fg: #e4e4e7;
+      --callout-bg: rgba(33,193,154,.11);
+      --rail-bg: rgba(10,10,15,.96);
+      --shadow: 0 18px 60px rgba(0,0,0,.24);
+      font-family: Inter, "Inter Tight", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f4f5f7;
+      --fg: #17181d;
+      --card: #ffffff;
+      --card-raised: #f8fafc;
+      --border: #d7dbe2;
+      --muted: #4b5563;
+      --quiet: #667085;
+      --blue: #2457b7;
+      --green: #087f68;
+      --cyan: #006b9f;
+      --code-bg: #eef1f5;
+      --code-fg: #20242d;
+      --callout-bg: #e4f5ef;
+      --rail-bg: rgba(244,245,247,.96);
+      --shadow: 0 14px 40px rgba(15,23,42,.08);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.55;
+      font-size: 15px;
+      transition: background .2s ease, color .2s ease;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .13;
+      background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+      background-size: 50px 50px;
+      -webkit-mask-image: linear-gradient(to bottom, black, transparent 85%);
+      mask-image: linear-gradient(to bottom, black, transparent 85%);
+    }
+    :root[data-theme="light"] body::before { opacity: .22; background-image: linear-gradient(rgba(15,23,42,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,.045) 1px, transparent 1px); }
+    a { color: var(--blue); text-decoration-color: color-mix(in srgb, var(--blue) 35%, transparent); }
+    a:hover { color: var(--cyan); }
+    button, summary { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+    .shell { min-height: 100vh; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20; min-height: 72px; display: flex;
+      align-items: center; justify-content: space-between; gap: 24px; padding: 14px 30px;
+      background: var(--rail-bg); border-bottom: 1px solid var(--border); backdrop-filter: blur(16px);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 11px; color: var(--fg); text-decoration: none; }
+    .brand svg { width: 30px; height: 30px; flex: none; }
+    .brand-text { display: grid; gap: 0; line-height: 1.05; }
+    .brand-text strong { letter-spacing: .12em; font-size: 13px; }
+    .brand-text span { color: var(--quiet); font-size: 10px; letter-spacing: .13em; text-transform: uppercase; }
+    .header-tools { display: flex; align-items: center; gap: 12px; }
+    .theme-toggle, .reset-btn {
+      border: 1px solid var(--border); border-radius: 7px; background: var(--card-raised);
+      color: var(--muted); padding: 7px 10px; font-size: 12px;
+    }
+    .theme-toggle:hover, .reset-btn:hover { color: var(--fg); border-color: var(--blue); }
+    .layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); max-width: 1440px; margin: 0 auto; }
+    .rail {
+      position: sticky; top: 72px; align-self: start; height: calc(100vh - 72px);
+      padding: 28px 18px 24px 30px; border-right: 1px solid var(--border); overflow-y: auto;
+      background: var(--rail-bg);
+    }
+    .rail-label { color: var(--quiet); font: 700 10px/1.2 ui-monospace, monospace; letter-spacing: .15em; text-transform: uppercase; margin-bottom: 14px; }
+    .rail nav { display: grid; gap: 4px; }
+    .rail a {
+      display: grid; grid-template-columns: 25px 1fr auto; gap: 7px; align-items: center;
+      padding: 9px 8px; border-left: 2px solid transparent; color: var(--muted);
+      text-decoration: none; border-radius: 0 6px 6px 0; font-size: 12px;
+    }
+    .rail a:hover, .rail a[aria-current="true"] { color: var(--fg); background: color-mix(in srgb, var(--blue) 12%, transparent); border-left-color: var(--blue); }
+    .rail-num, .rail-time { color: var(--quiet); font: 700 11px ui-monospace, monospace; }
+    .progress-wrap { margin-top: 25px; padding: 12px; border: 1px solid var(--border); background: var(--card); border-radius: 8px; }
+    .progress-head { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
+    progress { width: 100%; height: 6px; margin-top: 9px; accent-color: var(--green); }
+    main { min-width: 0; padding: 0 5.5% 90px; }
+    .hero { position: relative; overflow: hidden; padding: 74px 0 64px; border-bottom: 1px solid var(--border); scroll-margin-top: 88px; }
+    .hero::after { content: ""; position: absolute; width: 510px; height: 380px; right: -160px; top: -90px; background: radial-gradient(circle, rgba(2,148,222,.22), rgba(57,105,202,.11) 38%, transparent 70%); pointer-events: none; }
+    .honeycomb { position: absolute; inset: 0; pointer-events: none; opacity: .1; background-image: linear-gradient(30deg, transparent 45%, rgba(33,193,154,.42) 46%, rgba(33,193,154,.42) 49%, transparent 50%), linear-gradient(150deg, transparent 45%, rgba(57,105,202,.42) 46%, rgba(57,105,202,.42) 49%, transparent 50%); background-size: 44px 76px; background-position: 0 0, 22px 38px; -webkit-mask-image: linear-gradient(90deg, transparent, black 18%, black 80%, transparent); mask-image: linear-gradient(90deg, transparent, black 18%, black 80%, transparent); }
+    .eyebrow, .station-kicker { color: var(--green); font: 700 11px/1.2 ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; }
+    h1, h2, h3 { line-height: 1.12; letter-spacing: -.025em; }
+    h1 { position: relative; max-width: 780px; margin: 16px 0; font-size: clamp(36px, 6vw, 70px); }
+    h2 { margin: 0 0 12px; font-size: clamp(25px, 3vw, 38px); }
+    h3 { margin: 0 0 8px; font-size: 18px; }
+    p { max-width: 78ch; color: var(--muted); }
+    .hero p { position: relative; max-width: 710px; font-size: 18px; }
+    .hero-meta { position: relative; display: flex; flex-wrap: wrap; gap: 9px; margin-top: 27px; }
+    .pill { padding: 5px 9px; border: 1px solid var(--border); border-radius: 99px; color: var(--muted); font-size: 11px; }
+    .ack { position: relative; display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 30px; color: var(--quiet); font-size: 12px; }
+    .ack strong { color: var(--fg); }
+    .intro-grid, .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .intro-grid { margin: 32px 0 0; }
+    .three-col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 22px; box-shadow: var(--shadow); }
+    .card p:last-child { margin-bottom: 0; }
+    .checklist { display: grid; gap: 12px; margin-top: 14px; }
+    .checkline, .done-label { display: flex; gap: 10px; align-items: flex-start; color: var(--muted); font-size: 13px; }
+    .done-label { align-items: center; white-space: nowrap; font-size: 12px; }
+    input[type="checkbox"] { width: 17px; height: 17px; flex: none; margin: 3px 0 0; accent-color: var(--green); }
+    .cap-table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 13px; }
+    .cap-table th { color: var(--quiet); font: 700 10px ui-monospace, monospace; letter-spacing: .12em; text-align: left; text-transform: uppercase; }
+    .cap-table th, .cap-table td { padding: 11px 10px 11px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .cap-table td:first-child { color: var(--fg); font-weight: 650; white-space: nowrap; }
+    .station { scroll-margin-top: 88px; padding: 72px 0 12px; }
+    .station-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 25px; margin-bottom: 25px; }
+    .station-title { display: flex; gap: 12px; align-items: baseline; }
+    .station-title .index { color: var(--quiet); font: 700 16px ui-monospace, monospace; }
+    .station-intro { margin-top: -8px; }
+    .prompt-card { margin: 18px 0; padding: 0; overflow: hidden; }
+    .prompt-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 13px; border-bottom: 1px solid var(--border); background: var(--code-bg); color: var(--quiet); font: 10px ui-monospace, monospace; text-transform: uppercase; letter-spacing: .12em; }
+    .copy-btn { border: 1px solid var(--border); border-radius: 5px; background: var(--card-raised); color: var(--fg); padding: 5px 9px; font-size: 11px; text-transform: none; letter-spacing: 0; }
+    .copy-btn:hover { border-color: var(--green); color: var(--green); }
+    pre { margin: 0; padding: 17px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; color: var(--code-fg); background: var(--code-bg); font: 12px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    code { color: var(--green); font: 12px ui-monospace, monospace; }
+    details { border: 1px solid var(--border); border-radius: 8px; margin: 15px 0; background: color-mix(in srgb, var(--card) 75%, transparent); }
+    summary { padding: 13px 15px; color: var(--fg); cursor: pointer; font-weight: 650; }
+    summary::marker { color: var(--green); }
+    .answer { padding: 0 17px 16px; color: var(--muted); font-size: 13px; }
+    .answer ul, .answer ol, .click-path { margin-top: 8px; padding-left: 20px; }
+    .answer li, .click-path li { margin: 7px 0; }
+    .answer a, .path { font: 12px ui-monospace, monospace; }
+    .callout, .example-answer { margin: 20px 0; padding: 15px 17px; border-left: 3px solid var(--green); background: var(--callout-bg); color: var(--muted); font-size: 13px; }
+    .callout strong, .example-answer strong { color: var(--green); }
+    .example-answer { border-left-color: var(--cyan); background: color-mix(in srgb, var(--cyan) 10%, var(--card)); }
+    .example-answer strong { color: var(--cyan); }
+    .mini-card { padding: 17px; border: 1px solid var(--border); border-radius: 8px; background: var(--card-raised); }
+    .mini-card h3 { font-size: 15px; }
+    .mini-card p, .mini-card ul { font-size: 13px; }
+    .mini-card ul { color: var(--muted); padding-left: 18px; }
+    .figure { margin: 22px 0; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card-raised); }
+    .figure img { display: block; width: 100%; max-height: 600px; object-fit: contain; border: 1px solid var(--border); background: #e9edf2; }
+    .figure figcaption { padding: 10px 2px 2px; color: var(--quiet); font-size: 12px; }
+    .figure figcaption a { margin-left: 5px; }
+    .link-list { display: grid; gap: 8px; padding-left: 19px; color: var(--muted); }
+    .small { color: var(--quiet); font-size: 12px; }
+    .wrap-table { overflow-x: auto; }
+    .wrap-table table { min-width: 620px; }
+    .footer { padding: 32px 0 10px; margin-top: 55px; border-top: 1px solid var(--border); color: var(--quiet); font-size: 12px; display: flex; justify-content: space-between; gap: 20px; }
+    .footer strong { color: var(--fg); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .rail { position: sticky; top: 72px; z-index: 10; height: auto; padding: 10px 20px; border-right: 0; border-bottom: 1px solid var(--border); }
+      .rail-label, .progress-wrap { display: none; }
+      .rail nav { display: flex; gap: 4px; overflow-x: auto; }
+      .rail a { min-width: max-content; grid-template-columns: 22px auto; padding: 8px 7px; }
+      .rail-time { display: none; }
+      main { padding-inline: 5%; }
+    }
+    @media (max-width: 700px) {
+      .topbar { min-height: 64px; padding: 11px 16px; }
+      .brand-text span { display: none; }
+      .header-tools { gap: 6px; }
+      .theme-toggle, .reset-btn { padding: 6px 7px; }
+      .intro-grid, .two-col, .three-col { grid-template-columns: 1fr; }
+      .hero { padding: 50px 0 42px; }
+      .hero p { font-size: 16px; }
+      .station { padding-top: 48px; }
+      .station-header { display: block; }
+      .done-label { margin-top: 16px; }
+      .cap-table td:first-child { white-space: normal; }
+      .footer { display: block; }
+      .footer > * + * { margin-top: 10px; }
+    }
+    @media print {
+      :root, :root[data-theme="dark"] { color-scheme: light; --bg: #fff; --fg: #111; --card: #fff; --card-raised: #fff; --border: #bbb; --muted: #333; --quiet: #555; --code-bg: #f2f2f2; --code-fg: #111; --callout-bg: #eef8f4; }
+      body { background: var(--bg); color: var(--fg); font-size: 11pt; }
+      body::before, .topbar, .rail, .copy-btn, .done-label, .reset-btn { display: none !important; }
+      main { padding: 0; }
+      .hero { padding: 25px 0; }
+      .hero::after, .honeycomb { display: none; }
+      .card, .mini-card, details, .figure { color: #111; background: white; box-shadow: none; border-color: #bbb; }
+      details { break-inside: avoid; }
+      details:not([open]) > *:not(summary) { display: block; }
+      details:not([open])::details-content { content-visibility: visible; }
+      a { color: #111; }
+      .station { padding-top: 25px; break-before: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#orientation" aria-label="Cognition AI Platform, return to orientation">
+        <svg viewBox="0 0 40 40" role="img" aria-label="Cognition sprocket monogram"><path d="M20 2 35.6 11v18L20 38 4.4 29V11L20 2Z" fill="none" stroke="#3969CA" stroke-width="2"/><path d="M20 9.3 29.3 14.7v10.6L20 30.7l-9.3-5.4V14.7L20 9.3Z" fill="none" stroke="#21C19A" stroke-width="2"/><circle cx="20" cy="20" r="3.8" fill="#0294DE"/></svg>
+        <span class="brand-text"><strong>COGNITION</strong><span>AI platform</span></span>
+      </a>
+      <div class="header-tools">
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Light mode</button>
+        <button id="exercise-reset" class="reset-btn" type="button">Reset progress</button>
+      </div>
+    </header>
+    <div class="layout">
+      <aside class="rail" aria-label="Workshop stations">
+        <div class="rail-label">Devin in 30</div>
+        <nav>
+          <a href="#orientation" data-station="orientation" aria-current="true"><span class="rail-num">00</span><span>Orientation</span><span class="rail-time">3 min</span></a>
+          <a href="#deepwiki" data-station="deepwiki"><span class="rail-num">01</span><span>DeepWiki + Ask</span><span class="rail-time">5 min</span></a>
+          <a href="#sessions" data-station="sessions"><span class="rail-num">02</span><span>Sessions</span><span class="rail-time">6 min</span></a>
+          <a href="#automations" data-station="automations"><span class="rail-num">03</span><span>Automations</span><span class="rail-time">5 min</span></a>
+          <a href="#security" data-station="security"><span class="rail-num">04</span><span>Security Swarm</span><span class="rail-time">6 min</span></a>
+          <a href="#review" data-station="review"><span class="rail-num">05</span><span>Devin Review</span><span class="rail-time">5 min</span></a>
+        </nav>
+        <div class="progress-wrap"><div class="progress-head"><span>Progress</span><span id="progress-label">0 / 6</span></div><progress id="progress" max="6" value="0" aria-label="Exercise progress"></progress></div>
+      </aside>
+      <main>
+        <section id="orientation" class="hero" data-station-section="orientation">
+          <div class="honeycomb" aria-hidden="true"></div>
+          <div class="eyebrow">A guided exercise · about 30 minutes</div>
+          <h1>Devin in 30: a first pass through Labtainers</h1>
+          <p>This is a hands-on tour for someone opening Devin for the first time. You will ask questions about a real cybersecurity codebase, start a task, set up unattended work, run a security scan, and inspect a pull request.</p>
+          <div class="hero-meta"><span class="pill">COG-GTM / Labtainers-Devin</span><span class="pill">Workshop console</span><span class="pill">No local build required</span></div>
+          <div class="ack"><span><strong>Labtainers</strong> · NPS Center for Cybersecurity and Cyber Operations</span><span><a href="https://nps.edu/web/c3o/labtainer-lab-summary1">NPS project overview</a></span><span><a href="https://github.com/COG-GTM/Labtainers-Devin">Open repository</a></span></div>
+        </section>
+
+        <section class="station" data-station-section="orientation">
+          <div class="station-header"><div><div class="station-kicker">Station 00 · 3 minutes</div><div class="station-title"><span class="index">00</span><h2>Get oriented</h2></div></div><label class="done-label"><input type="checkbox" autocomplete="off" data-done="orientation"> Mark station done</label></div>
+          <div class="intro-grid">
+            <div class="card"><h3>What is Labtainers?</h3><p>Labtainers is a Docker-based cybersecurity lab framework from the Naval Postgraduate School. It provisions multi-container exercises, gives each student distinct lab values, captures activity, and grades artifacts. This repo gives the tour a real system to inspect.</p><p class="small">Start with the repository <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/README.md#L1-L35">README.md</a> if you want the project’s own overview.</p></div>
+            <div class="card"><h3>Before you start</h3><div class="checklist"><label class="checkline"><input type="checkbox" autocomplete="off" data-check="access"> I can access <a href="https://app.devin.ai">app.devin.ai</a> and this repo is connected.</label><label class="checkline"><input type="checkbox" autocomplete="off" data-check="indexed"> I know where to check whether the repo is indexed.</label></div><p class="small">If it is not connected yet, follow the <a href="https://docs.devin.ai/integrations/gh">GitHub integration guide</a>, then use <a href="https://docs.devin.ai/onboard-devin/index-repo">Index a Repository</a>.</p></div>
+          </div>
+          <div class="card" style="margin-top:18px"><h3>What you will use</h3><div class="wrap-table"><table class="cap-table"><thead><tr><th>Capability</th><th>In this exercise</th></tr></thead><tbody><tr><td>DeepWiki + Ask Devin</td><td>Build a quick map of an unfamiliar repo.</td></tr><tr><td>Sessions</td><td>Hand off a real implementation task.</td></tr><tr><td>Automations</td><td>Schedule or trigger work without opening a session yourself.</td></tr><tr><td>Security Swarm</td><td>Investigate weaknesses with evidence.</td></tr><tr><td>Devin Review</td><td>Check a PR before it merges.</td></tr></tbody></table></div></div>
+        </section>
+
+        <section id="deepwiki" class="station" data-station-section="deepwiki">
+          <div class="station-header"><div><div class="station-kicker">Station 01 · 5 minutes</div><div class="station-title"><span class="index">01</span><h2>Ask a codebase you have never seen</h2></div></div><label class="done-label"><input type="checkbox" autocomplete="off" data-done="deepwiki"> Mark station done</label></div>
+          <p class="station-intro">DeepWiki is the generated map of a repository: architecture notes, diagrams, and links back to source. Ask Devin uses that context plus code search. You do not need to guess where to type—the steps below take you there.</p>
+          <div class="two-col">
+            <div class="mini-card"><h3>First, check indexing</h3><ol class="click-path"><li>Open <a href="https://app.devin.ai">app.devin.ai</a> and choose <strong>Settings</strong>.</li><li>Open <strong>Repositories</strong>, find <code>COG-GTM/Labtainers-Devin</code>, and look for its indexed branches.</li><li>If it is not indexed, use <a href="https://docs.devin.ai/onboard-devin/index-repo">Index a Repository</a> before continuing.</li></ol></div>
+            <div class="mini-card"><h3>Then open the codebase view</h3><ol class="click-path"><li>Choose <strong>DeepWiki</strong> in the Devin sidebar, or open <a href="https://app.devin.ai/wiki">the Wiki view</a>.</li><li>Select the Labtainers repository.</li><li>From the wiki page, use the Ask input at the bottom, or open <a href="https://app.devin.ai/search">Ask Devin</a> and select the same repo.</li></ol></div>
+          </div>
+          <figure class="figure"><img src="assets/deepwiki-steering.jpg" alt="DeepWiki steering interface showing repository wiki configuration"><figcaption>DeepWiki’s steering interface. It shows where repository notes and page choices shape the generated wiki. <a href="https://docs.devin.ai/work-with-devin/deepwiki">Source: DeepWiki docs</a></figcaption></figure>
+          <p>Ask mode is for questions and planning without changing the code. Agent mode is for making changes. This station uses Ask because the goal is to learn how the repository fits together. The <a href="https://docs.devin.ai/get-started/first-run">first-session guide</a> shows the same mode switch in the main composer.</p>
+          <figure class="figure"><img src="assets/ask-input.jpg" alt="Ask Devin input panel with a repository selected"><figcaption>The Ask input: choose the repository, type a question, and send it. <a href="https://docs.devin.ai/work-with-devin/ask-devin">Source: Ask Devin docs</a></figcaption></figure>
+          <div class="prompt-card card"><div class="prompt-bar"><span>Question 01 · individuality and grading</span><button class="copy-btn" type="button" data-copy="prompt-deepwiki-1">Copy</button></div><pre id="prompt-deepwiki-1">How does Labtainers make each student's lab instance unique, and how does grading later verify a submission came from that student?</pre></div>
+          <div class="prompt-card card"><div class="prompt-bar"><span>Question 02 · grading pipeline</span><button class="copy-btn" type="button" data-copy="prompt-deepwiki-2">Copy</button></div><pre id="prompt-deepwiki-2">Walk me through the grading pipeline: how does a student artifact become a score?</pre></div>
+          <div class="prompt-card card"><div class="prompt-bar"><span>Question 03 · start.config</span><button class="copy-btn" type="button" data-copy="prompt-deepwiki-3">Copy</button></div><pre id="prompt-deepwiki-3">What exactly does start.config control, and what happens if a required field is missing?</pre></div>
+          <figure class="figure"><img src="assets/ask-results.jpg" alt="Ask Devin answer with cited repository files and line links"><figcaption>Ask Devin’s grounded result view. Claims should link to files and lines you can inspect. <a href="https://docs.devin.ai/work-with-devin/ask-devin">Source: Ask Devin docs</a></figcaption></figure>
+          <div class="callout"><strong>How to judge the result:</strong> this station has no answer key. Click every important citation. Confirm that the cited code says what the answer says, and watch for claims with no file-and-line evidence. A clear explanation with checkable sources is more useful than a confident paragraph.</div>
+        </section>
+
+        <section id="sessions" class="station" data-station-section="sessions">
+          <div class="station-header"><div><div class="station-kicker">Station 02 · 6 minutes</div><div class="station-title"><span class="index">02</span><h2>Start and steer a real task</h2></div></div><label class="done-label"><input type="checkbox" autocomplete="off" data-done="sessions"> Mark station done</label></div>
+          <p class="station-intro">Start in Ask if the task is unclear. When you are ready to change code, move to Agent mode. This task asks Devin to build an instructor utility that does not exist yet, then open a PR.</p>
+          <figure class="figure"><img src="assets/session-agent.jpg" alt="Devin new-session composer in Agent mode"><figcaption>The Agent composer is where you give Devin a task that can change code. <a href="https://docs.devin.ai/get-started/first-run">Source: Your First Session docs</a></figcaption></figure>
+          <figure class="figure"><img src="assets/session-repository.jpg" alt="Repository picker in the Devin session composer"><figcaption>Choose the repository and branch before starting the session. <a href="https://docs.devin.ai/get-started/first-run">Source: Your First Session docs</a></figcaption></figure>
+          <div class="prompt-card card"><div class="prompt-bar"><span>Session prompt · copy verbatim</span><button class="copy-btn" type="button" data-copy="prompt-session">Copy</button></div><pre id="prompt-session">Repo: COG-GTM/Labtainers-Devin (branch master).
+
+Add a new instructor utility `scripts/labtainer-instructor/bin/lab_inventory.py` that builds a coverage inventory of every lab in the distribution. For each directory under `labs/`, parse `config/start.config`, `config/parameter.config`, `instr_config/results.config`, and `instr_config/goals.config` and report:
+
+lab name, container count, network count, the set of parameterization operations used (e.g. RAND_REPLACE, HASH_REPLACE), result-token count, goal count, and any config file that is missing.
+
+Requirements: Python 3, standard library only, no Docker required to run it. Support `--labs-dir` and `--format {table,json,csv}`. Labs missing an optional config file must be reported, not crash the run. Reuse the existing parsing conventions in `scripts/labtainer-student/bin/ParseStartConfig.py` and `scripts/labtainer-instructor/assess_bin/ResultParser.py` rather than inventing a new config format.
+
+Verify by running it against the real `labs/` directory and paste the summary line (labs scanned, labs with missing config) into the PR description. Open a PR against master.</pre></div>
+          <div class="two-col"><div class="mini-card"><h3>While it runs</h3><ul><li>Send the prompt, then leave the session page.</li><li>Open the plan and inspect the shell/editor tabs when you return.</li><li>Send a message in the same session if the plan needs a correction.</li></ul></div><div class="mini-card"><h3>Useful context</h3><p>If you correct Devin on a repository convention, save it as <a href="https://docs.devin.ai/product-guides/knowledge">Knowledge</a> so later sessions can retrieve it.</p><p><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/labs/acl/config/start.config#L40-L41">labs/acl/config/start.config:40-41</a> contains plaintext lab credentials by design. They are teaching artifacts, not a cleanup target.</p></div></div>
+          <p class="small">For planning and steering details, see <a href="https://docs.devin.ai/work-with-devin/interactive-planning">Interactive Planning</a>.</p>
+        </section>
+
+        <section id="automations" class="station" data-station-section="automations">
+          <div class="station-header"><div><div class="station-kicker">Station 03 · 5 minutes</div><div class="station-title"><span class="index">03</span><h2>Schedule work and react to events</h2></div></div><label class="done-label"><input type="checkbox" autocomplete="off" data-done="automations"> Mark station done</label></div>
+          <p class="station-intro">A session starts when you ask. An Automation starts when something happens—or when a schedule says it should. The <a href="https://docs.devin.ai/product-guides/automations">Automations guide</a> covers both kinds.</p>
+          <div class="three-col"><div class="mini-card"><h3>Schedule</h3><p>Run a weekly Labtainers config sweep. Schedules use a cron-style frequency and store times in UTC.</p></div><div class="mini-card"><h3>Event</h3><p>Start work from a GitHub PR, CI check, Slack message, Linear update, or webhook.</p></div><div class="mini-card"><h3>Action</h3><p>Start a session, message an existing session, triage Slack, or send an email notification.</p></div></div>
+          <div class="card"><h3>Click path: create the scheduled automation</h3><ol class="click-path"><li>Open <strong>Automations</strong> in the Devin sidebar.</li><li>Click <strong>Create automation</strong>.</li><li>Choose a <strong>Schedule</strong> trigger. Pick a non-round minute and a weekly cadence.</li><li>Add <code>COG-GTM/Labtainers-Devin</code> as the repository context.</li><li>Choose <strong>Start session</strong> and paste the prompt below.</li><li>Set the ACU or invocation limit that fits your organization’s budget. Choose <strong>Run as</strong> deliberately: the identity changes permissions and notifications.</li><li>Configure Slack delivery if you want the run summary posted to a channel. The <a href="https://docs.devin.ai/integrations/slack">Slack guide</a> covers the connection.</li><li>Save the automation, then inspect its next-run time and enabled state.</li></ol></div>
+          <div class="prompt-card card"><div class="prompt-bar"><span>Automation prompt body · copy verbatim</span><button class="copy-btn" type="button" data-copy="prompt-automation">Copy</button></div><pre id="prompt-automation">Repo: COG-GTM/Labtainers-Devin. Weekly lab-config health sweep.
+
+For every lab under `labs/`, confirm `config/start.config` parses under the rules in `scripts/labtainer-student/bin/ParseStartConfig.py` (master seed present, at least one network, every container's network reachable), and that every result token defined in `instr_config/results.config` is referenced by `instr_config/goals.config`. Produce a short report grouped by lab, listing only labs with problems, and the specific file and line for each problem.
+
+If there are no problems, say so in one line. Do not open a PR.</pre></div>
+          <div class="callout"><strong>What to look for:</strong> the form separates the trigger, optional conditions, and action. A schedule is only one trigger type. The guide also documents GitHub, Slack, Linear, and webhook triggers, plus limits and notifications.</div>
+        </section>
+
+        <section id="security" class="station" data-station-section="security">
+          <div class="station-header"><div><div class="station-kicker">Station 04 · 6 minutes</div><div class="station-title"><span class="index">04</span><h2>Investigate weaknesses with Security Swarm</h2></div></div><label class="done-label"><input type="checkbox" autocomplete="off" data-done="security"> Mark station done</label></div>
+          <p class="station-intro">Security Swarm scans a repository, builds a threat model, validates findings, and can hand remediation to Devin. Labtainers includes deliberately vulnerable teaching material, so scope the scan to framework code under <code>scripts/</code>.</p>
+          <figure class="figure"><img src="assets/security-first-scan.jpg" alt="Security Swarm scan setup screen"><figcaption>Starting an interactive Security Swarm scan. <a href="https://docs.devin.ai/work-with-devin/security-swarm">Source: Security Swarm docs</a></figcaption></figure>
+          <div class="card"><h3>Click path</h3><ol class="click-path"><li>Open <strong>Security</strong> in the Devin sidebar.</li><li>Click <strong>Start scan</strong>, choose <strong>Single repo</strong>, and select Labtainers.</li><li>Leave <strong>Interactive mode</strong> enabled, then click <strong>Run Scan</strong>.</li><li>Review the proposed threat model. Accept it or send feedback before scanning starts.</li><li>Open findings as they arrive. Check severity, confidence, exploitability, affected lines, evidence, and remediation.</li></ol></div>
+          <div class="prompt-card card"><div class="prompt-bar"><span>Security review prompt · copy verbatim</span><button class="copy-btn" type="button" data-copy="prompt-security">Copy</button></div><pre id="prompt-security">Repo: COG-GTM/Labtainers-Devin. Run a security review of the framework code under `scripts/` only (ignore `labs/`, which contains deliberately vulnerable teaching material). Look for command injection, unsafe shell invocation, weak cryptographic hashing, unsafe temporary file handling, and credential exposure. For each finding give file, line, the concrete attack path, and a minimal fix. Rank by exploitability and explicitly separate findings that are intentional framework behavior from ones that are genuine defects.</pre></div>
+          <figure class="figure"><img src="assets/security-finding.jpg" alt="Security Swarm finding details and evidence"><figcaption>A finding detail view with evidence and remediation context. <a href="https://docs.devin.ai/work-with-devin/security-swarm">Source: Security Swarm docs</a></figcaption></figure>
+          <div class="example-answer"><strong>Example answer — not a grading key.</strong><p>One scan may flag shell construction in <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/lab_sys/usr/sbin/mynotify.py#L157-L158">mynotify.py:157-158</a>, unsafe temporary-file handling in <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/lab_sys/usr/sbin/capinout.sh#L193-L199">capinout.sh:193-199</a>, and weak hashing in <a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/lab_bin/ParameterParser.py#L38">ParameterParser.py:38</a>. Your scan may use different wording, rank findings differently, or surface additional issues. The checkable part is the source: open the cited lines and verify the attack path.</p></div>
+          <details><summary>More example findings and source links</summary><div class="answer"><ul><li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/lab_sys/usr/sbin/mynotify.py#L196-L208">mynotify.py:196-208</a> interpolates callback, watched path, user, and command into shell execution.</li><li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/lab_bin/Student.py#L47-L62">Student.py:47-62</a> uses shell execution on constructed commands.</li><li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-student/bin/buildImage.sh#L89-L92">buildImage.sh:89-92</a> creates a predictable temporary path.</li><li><a href="https://github.com/COG-GTM/Labtainers-Devin/blob/master/scripts/labtainer-instructor/assess_bin/evalExpress.py#L1-L27">evalExpress.py:1-27</a> is a restricted AST evaluator, so its appearance is a useful false-positive check.</li></ul><p>For broader controls, see <a href="https://github.com/COG-GTM/federal_security_compliance">STIG / NIST 800-53 guidance</a> and <a href="https://windsurf.com/enterprise/government">government security context</a>.</p></div></details>
+        </section>
+
+        <section id="review" class="station" data-station-section="review">
+          <div class="station-header"><div><div class="station-kicker">Station 05 · 5 minutes</div><div class="station-title"><span class="index">05</span><h2>Read the PR before it merges</h2></div></div><label class="done-label"><input type="checkbox" autocomplete="off" data-done="review"> Mark station done</label></div>
+          <p class="station-intro">Devin Review organizes a pull request, checks for bugs and security issues, and lets you ask questions in the context of the repository. The docs explain the product, but they do not include a usable findings screenshot, so use this click path in the app.</p>
+          <div class="card"><h3>Click path: inspect a review</h3><ol class="click-path"><li>Open <a href="https://app.devin.ai/review">Devin Review</a>, or replace <code>github.com</code> with <code>devinreview.com</code> in a public PR URL.</li><li>Open the PR created by Station 2. Start in the <strong>Analysis</strong> sidebar.</li><li>Read <strong>Bugs</strong>, <strong>Flags</strong>, and <strong>Security</strong> findings. Open each finding to see its confidence, severity, explanation, and source lines.</li><li>Click the cited code. Decide whether the finding is reachable and real; do not treat a label as proof.</li><li>Ask a follow-up question from the diff or finding if the context is unclear.</li><li>Reply in the PR, request a fix, or ask Devin to make a change and review the proposed commit before applying it.</li></ol></div>
+          <div class="three-col"><div class="mini-card"><h3>Bug</h3><p>Could the inventory fail on a missing optional file or count a commented config line?</p></div><div class="mini-card"><h3>Security</h3><p>Does the new code expose credentials or build an unsafe shell command?</p></div><div class="mini-card"><h3>Quality</h3><p>Are CSV fields escaped, and are summary counts derived rather than typed by hand?</p></div></div>
+          <div class="two-col" style="margin-top:16px"><div class="mini-card"><h3>Configurable delivery</h3><p>Devin Review can be configured by severity and enrolled repositories. See <a href="https://docs.devin.ai/work-with-devin/devin-review">Review settings and features</a>.</p></div><div class="mini-card"><h3>Persistent conventions</h3><p>Put repository rules in <a href="https://docs.devin.ai/product-guides/knowledge">Knowledge</a> so future reviews can apply them.</p></div></div>
+          <div class="callout"><strong>Review habit:</strong> keep the finding, your decision, and the fix attached to the PR. That gives the next reviewer the evidence and the reasoning.</div>
+        </section>
+
+        <section class="station" aria-labelledby="wrap-title">
+          <div class="station-header"><div><div class="station-kicker">Wrap-up</div><div class="station-title"><span class="index">+</span><h2 id="wrap-title">Continue with your own repository</h2></div></div></div>
+          <div class="wrap-table card"><table class="cap-table"><thead><tr><th>Station</th><th>What to carry forward</th></tr></thead><tbody><tr><td>DeepWiki + Ask</td><td>Ask specific questions and verify citations.</td></tr><tr><td>Sessions</td><td>Give Devin a clear task, repository, and success criteria.</td></tr><tr><td>Automations</td><td>Separate the trigger, conditions, and action.</td></tr><tr><td>Security Swarm</td><td>Trace findings to reachable attack paths.</td></tr><tr><td>Devin Review</td><td>Keep review decisions next to the PR.</td></tr></tbody></table></div>
+          <div class="card" style="margin-top:16px"><h3>Next step</h3><p>Connect and index one of your repositories, ask one question that must cite source lines, then delegate a task you would otherwise postpone.</p></div>
+        </section>
+        <details class="facilitator"><summary>Facilitator notes</summary><div class="answer"><ul><li><strong>Run sheet:</strong> 0–3 orientation, 3–8 DeepWiki and Ask, 8–14 launch the session, 14–19 create an automation, 19–25 run Security Swarm, 25–30 inspect the PR.</li><li><strong>Common snags:</strong> the repo is not indexed; the user opens Agent mode before choosing a repository; the automation schedule is entered in local time instead of UTC.</li><li><strong>Self-paced:</strong> start Station 2 first, then read Station 1 while the session works. Return to the session at Station 5.</li><li><strong>Two people:</strong> one person steers the session while the other configures the automation.</li></ul></div></details>
+        <footer class="footer"><strong>Cognition AI Platform — The world's first AI software engineer + agentic IDE</strong><span><a href="https://cognition.ai">cognition.ai</a> · <a href="https://docs.devin.ai">Devin documentation</a></span></footer>
+      </main>
+    </div>
+  </div>
+  <div id="live-region" class="sr-only" aria-live="polite"></div>
+  <script>
+    (() => {
+      "use strict";
+      const KEY = "cognition-devin-in-30-labtainers-v2";
+      const stationIds = ["orientation", "deepwiki", "sessions", "automations", "security", "review"];
+      const originalTitle = document.title;
+      const state = { done: {}, checks: {}, theme: null };
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+      const live = $("#live-region");
+      try {
+        const stored = window.localStorage.getItem(KEY);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (parsed && typeof parsed === "object") Object.assign(state, parsed);
+        }
+      } catch (error) {}
+      state.done = state.done && typeof state.done === "object" ? state.done : {};
+      state.checks = state.checks && typeof state.checks === "object" ? state.checks : {};
+      state.theme = state.theme === "light" || state.theme === "dark" ? state.theme : null;
+      function save() {
+        try { window.localStorage.setItem(KEY, JSON.stringify({ done: state.done, checks: state.checks, theme: state.theme })); } catch (error) {}
+      }
+      function announce(message) {
+        live.textContent = "";
+        window.setTimeout(() => { live.textContent = message; }, 20);
+      }
+      function preferredTheme() {
+        return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      }
+      function activeTheme() { return state.theme || preferredTheme(); }
+      function renderTheme() {
+        const theme = activeTheme();
+        document.documentElement.dataset.theme = theme;
+        const toggle = $("#theme-toggle");
+        toggle.textContent = theme === "light" ? "Dark mode" : "Light mode";
+        toggle.setAttribute("aria-label", "Switch to " + (theme === "light" ? "dark" : "light") + " mode");
+        toggle.setAttribute("aria-pressed", state.theme !== null ? "true" : "false");
+        document.title = originalTitle;
+      }
+      function renderProgress() {
+        const count = stationIds.filter(id => state.done[id]).length;
+        $("#progress").value = count;
+        $("#progress-label").textContent = count + " / " + stationIds.length;
+      }
+      function renderState() {
+        $$("[data-done]").forEach(input => { input.checked = !!state.done[input.dataset.done]; });
+        $$("[data-check]").forEach(input => { input.checked = !!state.checks[input.dataset.check]; });
+        renderProgress();
+        renderTheme();
+      }
+      function setTheme(theme, explicit) {
+        state.theme = explicit ? theme : null;
+        renderTheme();
+        save();
+        announce(explicit ? theme + " mode enabled." : "Following your system theme.");
+      }
+      $("#theme-toggle").addEventListener("click", () => setTheme(activeTheme() === "light" ? "dark" : "light", true));
+      $("#exercise-reset").addEventListener("click", () => {
+        if (!window.confirm("Reset station progress and checklist state?")) return;
+        state.done = {};
+        state.checks = {};
+        renderState();
+        save();
+        announce("Exercise progress reset.");
+      });
+      $$("[data-done]").forEach(input => input.addEventListener("change", () => {
+        state.done[input.dataset.done] = input.checked;
+        renderProgress();
+        save();
+        announce(input.checked ? "Station marked done." : "Station marked not done.");
+      }));
+      $$("[data-check]").forEach(input => input.addEventListener("change", () => {
+        state.checks[input.dataset.check] = input.checked;
+        save();
+      }));
+      async function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          try { await navigator.clipboard.writeText(text); return; } catch (error) {}
+        }
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        const ok = document.execCommand("copy");
+        area.remove();
+        if (!ok) throw new Error("Copy command failed");
+      }
+      $$(".copy-btn").forEach(button => {
+        const original = button.textContent;
+        const originalAriaLabel = button.getAttribute("aria-label");
+        let restoreTimer = null;
+        const restoreButton = () => {
+          button.textContent = original;
+          if (originalAriaLabel === null) button.removeAttribute("aria-label");
+          else button.setAttribute("aria-label", originalAriaLabel);
+        };
+        button.addEventListener("click", async () => {
+          if (restoreTimer) window.clearTimeout(restoreTimer);
+          try {
+            const source = document.getElementById(button.dataset.copy);
+            if (!source) throw new Error("Prompt source not found");
+            await copyText(source.textContent);
+            button.textContent = "Copied";
+            button.setAttribute("aria-label", "Copied prompt text");
+            announce("Prompt copied to clipboard.");
+            restoreTimer = window.setTimeout(restoreButton, 1600);
+          } catch (error) {
+            button.textContent = "Select & copy";
+            announce("Clipboard unavailable. Select the prompt text and copy it.");
+            restoreTimer = window.setTimeout(restoreButton, 1800);
+          }
+        });
+      });
+      const sections = $$("[data-station-section]");
+      const navLinks = $$("[data-station]");
+      if (window.IntersectionObserver) {
+        const observer = new IntersectionObserver(entries => {
+          const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+          if (!visible) return;
+          navLinks.forEach(link => link.setAttribute("aria-current", link.dataset.station === visible.target.dataset.stationSection ? "true" : "false"));
+        }, { rootMargin: "-18% 0px -68% 0px", threshold: [0, .15, .5] });
+        sections.forEach(section => observer.observe(section));
+      }
+      const details = $$("details");
+      let printDetailsState = null;
+      const restorePrintDetails = () => {
+        if (!Array.isArray(printDetailsState) || printDetailsState.length === 0) return;
+        details.forEach((detail, index) => { detail.open = !!printDetailsState[index]; });
+        printDetailsState = null;
+      };
+      window.addEventListener("beforeprint", () => {
+        if (Array.isArray(printDetailsState) && printDetailsState.length > 0) return;
+        printDetailsState = details.map(detail => detail.open);
+        details.forEach(detail => { detail.open = true; });
+      });
+      window.addEventListener("afterprint", restorePrintDetails);
+      const printMedia = window.matchMedia("print");
+      const handlePrintMediaChange = event => { if (!event.matches) restorePrintDetails(); };
+      if (printMedia.addEventListener) printMedia.addEventListener("change", handlePrintMediaChange);
+      else printMedia.addListener(handlePrintMediaChange);
+      renderState();
+      window.addEventListener("pageshow", renderState);
+      if (window.matchMedia) window.matchMedia("(prefers-color-scheme: light)").addEventListener?.("change", () => { if (state.theme === null) renderTheme(); });
+    })();
+  </script>
+</body>
+</html>
