@@ -439,9 +439,12 @@ If there are no problems, say so in one line. Do not open a PR.</pre></div>
     (() => {
       "use strict";
       const KEY = "cognition-intro-to-devin-labtainers-v1";
+      const TIMER_SECONDS = 1800;
+      const TIMER_STALE_MS = 12 * 60 * 60 * 1000;
+      const TIMER_SAVE_INTERVAL_MS = 15 * 1000;
       const stationIds = ["orientation", "deepwiki", "sessions", "automations", "security", "review"];
       const originalTitle = document.title;
-      const state = { done: {}, checks: {}, remaining: 1800 };
+      const state = { done: {}, checks: {}, remaining: TIMER_SECONDS, savedAt: 0 };
       try {
         const stored = window.localStorage.getItem(KEY);
         if (stored) {
@@ -451,15 +454,21 @@ If there are no problems, say so in one line. Do not open a PR.</pre></div>
       } catch (error) {}
       state.done = state.done && typeof state.done === "object" ? state.done : {};
       state.checks = state.checks && typeof state.checks === "object" ? state.checks : {};
-      state.remaining = Number.isFinite(state.remaining) ? state.remaining : 1800;
+      state.remaining = Number.isFinite(state.remaining) ? state.remaining : TIMER_SECONDS;
+      if (!Number.isFinite(state.savedAt) || Date.now() - state.savedAt > TIMER_STALE_MS) {
+        state.remaining = TIMER_SECONDS;
+      }
       state.running = false;
       let interval = null;
+      let deadline = null;
+      let lastTimerSaveAt = 0;
       let printDetailsState = [];
       const $ = (s, root = document) => root.querySelector(s);
       const $$ = (s, root = document) => [...root.querySelectorAll(s)];
       const live = $("#live-region");
       function save() {
-        try { window.localStorage.setItem(KEY, JSON.stringify({ done: state.done, checks: state.checks, remaining: state.remaining })); } catch (error) {}
+        state.savedAt = Date.now();
+        try { window.localStorage.setItem(KEY, JSON.stringify({ done: state.done, checks: state.checks, remaining: state.remaining, savedAt: state.savedAt })); } catch (error) {}
       }
       function announce(message) { live.textContent = ""; window.setTimeout(() => { live.textContent = message; }, 20); }
       function formatTime(seconds) {
@@ -481,29 +490,61 @@ If there are no problems, say so in one line. Do not open a PR.</pre></div>
         $$("[data-check]").forEach(input => { input.checked = !!state.checks[input.dataset.check]; });
         renderProgress(); renderTimer();
       }
+      function updateTimer(now = Date.now()) {
+        if (!state.running || deadline === null) return false;
+        state.remaining = Math.max(0, Math.ceil((deadline - now) / 1000));
+        if (state.remaining <= 0) {
+          state.remaining = 0;
+          state.running = false;
+          deadline = null;
+          if (interval) window.clearInterval(interval);
+          interval = null;
+          renderTimer();
+          save();
+          announce("Time is up.");
+          return true;
+        }
+        renderTimer();
+        if (now - lastTimerSaveAt >= TIMER_SAVE_INTERVAL_MS) {
+          save();
+          lastTimerSaveAt = now;
+        }
+        return false;
+      }
+      function startTimer() {
+        if (state.remaining <= 0) state.remaining = TIMER_SECONDS;
+        const now = Date.now();
+        deadline = now + state.remaining * 1000;
+        state.running = true;
+        lastTimerSaveAt = now;
+        renderTimer();
+        save();
+        interval = window.setInterval(() => { updateTimer(); }, 1000);
+      }
+      function pauseTimer() {
+        updateTimer();
+        if (!state.running) return;
+        state.running = false;
+        deadline = null;
+        if (interval) window.clearInterval(interval);
+        interval = null;
+        renderTimer();
+        save();
+      }
       function toggleTimer() {
-        state.running = !state.running;
-        if (state.running) {
-          if (state.remaining <= 0) state.remaining = 1800;
-          interval = window.setInterval(() => {
-            state.remaining -= 1;
-            if (state.remaining <= 0) {
-              state.remaining = 0; state.running = false; window.clearInterval(interval);
-              announce("Time is up.");
-            }
-            renderTimer(); save();
-          }, 1000);
-        } else if (interval) { window.clearInterval(interval); interval = null; }
-        renderTimer(); save();
+        if (state.running) pauseTimer();
+        else startTimer();
       }
       function resetTimer() {
-        state.running = false; state.remaining = 1800;
+        state.running = false; state.remaining = TIMER_SECONDS;
+        deadline = null;
         if (interval) window.clearInterval(interval);
         interval = null; renderTimer(); save(); announce("Timer reset to 30 minutes.");
       }
       function resetExercise() {
         if (!window.confirm("Reset station progress, checklist state, and timer?")) return;
-        state.done = {}; state.checks = {}; state.remaining = 1800; state.running = false;
+        state.done = {}; state.checks = {}; state.remaining = TIMER_SECONDS; state.running = false;
+        deadline = null;
         if (interval) window.clearInterval(interval);
         interval = null; renderState(); save(); announce("Exercise reset.");
       }
@@ -532,9 +573,10 @@ If there are no problems, say so in one line. Do not open a PR.</pre></div>
         const original = button.textContent;
         let restoreTimer = null;
         button.addEventListener("click", async () => {
-          const source = document.getElementById(button.dataset.copy);
           if (restoreTimer) window.clearTimeout(restoreTimer);
           try {
+            const source = document.getElementById(button.dataset.copy);
+            if (!source) throw new Error("Prompt source not found");
             await copyText(source.textContent);
             button.textContent = "Copied"; button.setAttribute("aria-label", "Copied prompt text");
             announce("Prompt copied to clipboard.");
@@ -559,6 +601,7 @@ If there are no problems, say so in one line. Do not open a PR.</pre></div>
         details.forEach(detail => { detail.open = true; });
       });
       window.addEventListener("afterprint", () => {
+        if (!printDetailsState.length) return;
         details.forEach((detail, index) => { detail.open = !!printDetailsState[index]; });
         printDetailsState = [];
       });
