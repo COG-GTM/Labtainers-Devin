@@ -267,7 +267,7 @@
         <section class="station" data-station-section="orientation">
           <div class="station-header">
             <div><div class="station-kicker">Station 00 · 3 minutes</div><div class="station-title"><span class="index">00</span><h2>Get oriented</h2></div></div>
-            <label class="done-label"><input type="checkbox" data-done="orientation"> Mark station done</label>
+            <label class="done-label"><input type="checkbox" autocomplete="off" data-done="orientation"> Mark station done</label>
           </div>
           <div class="intro-grid">
             <div class="card">
@@ -278,8 +278,8 @@
             <div class="card">
               <h3>Before you start</h3>
               <div class="checklist">
-                <label class="checkline"><input type="checkbox" data-check="access"> I can access <a href="https://app.devin.ai">app.devin.ai</a> and this repo is connected.</label>
-                <label class="checkline"><input type="checkbox" data-check="indexed"> This repo is indexed and DeepWiki is available.</label>
+                <label class="checkline"><input type="checkbox" autocomplete="off" data-check="access"> I can access <a href="https://app.devin.ai">app.devin.ai</a> and this repo is connected.</label>
+                <label class="checkline"><input type="checkbox" autocomplete="off" data-check="indexed"> This repo is indexed and DeepWiki is available.</label>
               </div>
             </div>
           </div>
@@ -300,7 +300,7 @@
         <section id="deepwiki" class="station" data-station-section="deepwiki">
           <div class="station-header">
             <div><div class="station-kicker">Station 01 · 5 minutes</div><div class="station-title"><span class="index">01</span><h2>Interrogate a codebase you've never seen</h2></div></div>
-            <label class="done-label"><input type="checkbox" data-done="deepwiki"> Mark station done</label>
+            <label class="done-label"><input type="checkbox" autocomplete="off" data-done="deepwiki"> Mark station done</label>
           </div>
           <p class="station-intro">This repository spans roughly 144k lines across Python, shell, Java, C, and LaTeX. Instead of reading it top to bottom, ask DeepWiki questions whose answers can be clicked through and verified.</p>
           <div class="prompt-card card"><div class="prompt-bar"><span>Prompt 01 · individuality and grading</span><button class="copy-btn" type="button" data-copy="prompt-deepwiki-1">Copy</button></div><pre id="prompt-deepwiki-1">How does Labtainers make each student's lab instance unique, and how does grading later verify a submission came from that student?</pre></div>
@@ -334,7 +334,7 @@
         </section>
 
         <section id="sessions" class="station" data-station-section="sessions">
-          <div class="station-header"><div><div class="station-kicker">Station 02 · 6 minutes of user time</div><div class="station-title"><span class="index">02</span><h2>Delegate a real task</h2></div></div><label class="done-label"><input type="checkbox" data-done="sessions"> Mark station done</label></div>
+          <div class="station-header"><div><div class="station-kicker">Station 02 · 6 minutes of user time</div><div class="station-title"><span class="index">02</span><h2>Delegate a real task</h2></div></div><label class="done-label"><input type="checkbox" autocomplete="off" data-done="sessions"> Mark station done</label></div>
           <p class="station-intro">Launch this session, then leave it running. The task is an instructor utility that does not exist yet: a coverage inventory for the roughly 50 bundled labs.</p>
           <div class="prompt-card card"><div class="prompt-bar"><span>Session prompt · copy verbatim</span><button class="copy-btn" type="button" data-copy="prompt-session">Copy</button></div><pre id="prompt-session">Repo: COG-GTM/Labtainers-Devin (branch master).
 
@@ -352,7 +352,7 @@ Verify by running it against the real `labs/` directory and paste the summary li
         </section>
 
         <section id="automations" class="station" data-station-section="automations">
-          <div class="station-header"><div><div class="station-kicker">Station 03 · 5 minutes</div><div class="station-title"><span class="index">03</span><h2>Work that happens without you</h2></div></div><label class="done-label"><input type="checkbox" data-done="automations"> Mark station done</label></div>
+          <div class="station-header"><div><div class="station-kicker">Station 03 · 5 minutes</div><div class="station-title"><span class="index">03</span><h2>Work that happens without you</h2></div></div><label class="done-label"><input type="checkbox" autocomplete="off" data-done="automations"> Mark station done</label></div>
           <p class="station-intro">A session is on-demand. An Automation is a trigger plus a prompt. Use it for recurring chores nobody has time for: config drift sweeps, dependency triage, flaky-test digests, and alert triage.</p>
           <div class="three-col">
             <div class="mini-card"><h3>Scheduled</h3><p>RFC 5545 rrule, in UTC. Example: every Monday at 16:11 UTC, validate all lab configs and report result tokens that no goal consumes.</p></div>
@@ -368,7 +368,7 @@ If there are no problems, say so in one line. Do not open a PR.</pre></div>
         </section>
 
         <section id="security" class="station" data-station-section="security">
-          <div class="station-header"><div><div class="station-kicker">Station 04 · 6 minutes</div><div class="station-title"><span class="index">04</span><h2>Find real weaknesses</h2></div></div><label class="done-label"><input type="checkbox" data-done="security"> Mark station done</label></div>
+          <div class="station-header"><div><div class="station-kicker">Station 04 · 6 minutes</div><div class="station-title"><span class="index">04</span><h2>Find real weaknesses</h2></div></div><label class="done-label"><input type="checkbox" autocomplete="off" data-done="security"> Mark station done</label></div>
           <p class="station-intro">Labtainers is a security-teaching codebase, so it is a useful scan target. Some findings are intentional teaching artifacts; some are real. Telling them apart is the skill. Ask the scan to stay under <code>scripts/</code> and ignore deliberately vulnerable lab payloads.</p>
           <div class="prompt-card card"><div class="prompt-bar"><span>Security review prompt · copy verbatim</span><button class="copy-btn" type="button" data-copy="prompt-security">Copy</button></div><pre id="prompt-security">Repo: COG-GTM/Labtainers-Devin. Run a security review of the framework code under `scripts/` only (ignore `labs/`, which contains deliberately vulnerable teaching material). Look for command injection, unsafe shell invocation, weak cryptographic hashing, unsafe temporary file handling, and credential exposure. For each finding give file, line, the concrete attack path, and a minimal fix. Rank by exploitability and explicitly separate findings that are intentional framework behavior from ones that are genuine defects.</pre></div>
           <details><summary>Answer key · real findings verified in the repo</summary><div class="answer">
@@ -395,7 +395,7 @@ If there are no problems, say so in one line. Do not open a PR.</pre></div>
         </section>
 
         <section id="review" class="station" data-station-section="review">
-          <div class="station-header"><div><div class="station-kicker">Station 05 · 5 minutes</div><div class="station-title"><span class="index">05</span><h2>Give the PR a second set of eyes</h2></div></div><label class="done-label"><input type="checkbox" data-done="review"> Mark station done</label></div>
+          <div class="station-header"><div><div class="station-kicker">Station 05 · 5 minutes</div><div class="station-title"><span class="index">05</span><h2>Give the PR a second set of eyes</h2></div></div><label class="done-label"><input type="checkbox" autocomplete="off" data-done="review"> Mark station done</label></div>
           <p class="station-intro">Return to the PR from Station 2. Devin Review runs automatically on the PR and posts findings with severities at specific lines. A finding is an opinion, not a task list: verify it against the code, then reply in the PR to have Devin address it and push a fix commit.</p>
           <div class="three-col">
             <div class="mini-card"><h3>Bug</h3><p>Would the inventory crash on a lab with a missing optional file? Does it count a commented config line?</p></div>
@@ -565,7 +565,7 @@ If there are no problems, say so in one line. Do not open a PR.</pre></div>
       $$("[data-check]").forEach(input => input.addEventListener("change", () => {
         state.checks[input.dataset.check] = input.checked; save();
       }));
-      $$("#timer-toggle").forEach(button => button.addEventListener("click", toggleTimer));
+      $("#timer-toggle").addEventListener("click", toggleTimer);
       $("#timer-reset").addEventListener("click", resetTimer);
       $("#exercise-reset").addEventListener("click", resetExercise);
       $$(".copy-btn").forEach(button => {
@@ -626,6 +626,7 @@ If there are no problems, say so in one line. Do not open a PR.</pre></div>
         if (document.visibilityState === "hidden") saveForLifecycle();
       });
       renderState();
+      window.addEventListener("pageshow", renderState);
     })();
   </script>
 </body>
