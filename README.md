@@ -27,7 +27,85 @@ Revision: v1.4.4i </br>
 Commit: 4f868e24 </br>
 Branch: master </br>
 
+## Getting started
+These steps run Labtainers from a clone of this repository. For a packaged install or the
+VM appliance, follow the [Student Guide][student-guide].
+
+### Prerequisites
+* Linux with Docker installed and usable by your user (`setup_scripts/install-docker-ubuntu.sh`
+  and the other `install-docker-*.sh` scripts install it per distribution).
+* Python 3 with `venv` (the `python3-venv` package on Debian/Ubuntu); Setup creates the
+  environment at `/opt/labtainer/venv`, which the `labtainer` commands run.
+* An X display with `xhost`, `gnome-terminal` and `xterm` (labs open their shells with them),
+  and `route` (net-tools), which the smoke test uses.
+* `curl`, which `labtainer` uses to query Docker Hub before pulling lab images.
+* `g++` with static libraries, to build the `capinout` command-capture tool.
+* To build the Java lab editors: JDK 14+ and Maven 3.
+
+### Setup
+Run from the repository root:
+```bash
+sudo python3 -m venv /opt/labtainer/venv
+sudo /opt/labtainer/venv/bin/python3 -m pip install 'requests<2.29.0' 'urllib3<2.0' netaddr parse python-dateutil docker
+(cd tool-src/capinout && ./mkit.sh)   # installs scripts/labtainer-student/lab_sys/usr/sbin/capinout
+export LABTAINER_DIR=$(pwd)
+export PATH="$PATH:./bin:$LABTAINER_DIR/scripts/designer/bin"   # the installer adds this to ~/.bashrc
+```
+
+### Run a lab
+Student commands are run from `scripts/labtainer-student`:
+```bash
+cd "$LABTAINER_DIR/scripts/labtainer-student"
+labtainer                  # list the available labs
+labtainer -h               # options
+labtainer <labname>        # start a lab (pulls its images from Docker Hub)
+stoplab <labname>          # stop the lab and collect the student's results
+```
+Instructors grade from `scripts/labtainer-instructor` (see the [Instructor Guide][instructor-guide]):
+```bash
+cd "$LABTAINER_DIR/scripts/labtainer-instructor"
+gradelab <labname>
+```
+
+### Build
+The Java lab editor and the labpack editor are Maven projects:
+```bash
+(cd "$LABTAINER_DIR/UI/MainUI" && mvn -B package)    # target/MainUI-1.2-SNAPSHOT.jar
+(cd "$LABTAINER_DIR/MakepackUI" && mvn -B package)   # target/MakepackUI-1.0-SNAPSHOT.jar
+```
+The `labedit` and `makepackui` launchers run the jars that each editor's `buildUI2.sh` builds in
+its `bin` directory, not the Maven `target` jars:
+```bash
+(cd "$LABTAINER_DIR/UI/bin" && ./buildUI2.sh -n)      # UI/bin/MainUI.jar
+(cd "$LABTAINER_DIR/MakepackUI/bin" && ./buildUI2.sh -n)   # MakepackUI/bin/makepackui.jar
+```
+A lab's images are rebuilt locally with `rebuild -b <labname>` (`-b`: build only; a running copy
+of the lab is stopped and its containers removed) from `scripts/labtainer-student`;
+base images are built with the designer tools in `scripts/designer/bin` (see the
+[Designer Guide][designer-guide]).
+
+### Test
+The smoke test starts a lab, stops it and runs the instructor grader. It needs Docker and the
+lab images, and is run from `scripts/labtainer-student`. Start any lab once with `labtainer`
+first so your email is saved; otherwise the test waits silently for it.
+```bash
+cd "$LABTAINER_DIR/scripts/labtainer-student"
+mkdir -p ~/labtainer_xfer
+/opt/labtainer/venv/bin/python ../../testsets/bin/smoketest.py -l <labname>
+```
+The test deletes `~/labtainer_xfer/<labname>`, which holds that lab's saved student results, and
+restarts the lab from scratch, removing its existing containers. Do not run it on a lab whose
+work you want to keep. When no labs are running it also checks host networking and, with sudo,
+deletes `br-*` routes that match no Docker network along with the first NAT rule naming their
+address, which may belong to something else, so prefer a dedicated test host.
+Scripted student input and expected grades come from SimLab files in a `simlab/<labname>`
+directory beside the repository checkout (`../../../simlab` from `scripts/labtainer-student`,
+not part of this repository; SimLab also needs `xdotool`). Without them the lab is only started,
+stopped and graded. See [testsets/README](testsets/README) for the other test sets.
+
 ## Content
+[Getting started](#getting-started)
+
 [Distribution and Use](#distribution-and-use)
 
 [Guide to directories](#guide-to-directories)
