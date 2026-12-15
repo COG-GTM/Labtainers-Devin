@@ -27,7 +27,55 @@ Revision: v1.4.4i </br>
 Commit: 4f868e24 </br>
 Branch: master </br>
 
+## Getting started
+These steps run Labtainers from a clone of this repository. For a packaged install or the
+VM appliance, follow the [Student Guide][student-guide].
+
+### Prerequisites
+* Linux with Docker installed and usable by your user (`setup_scripts/install-docker-ubuntu.sh`
+  and the other `install-docker-*.sh` scripts install it per distribution).
+* Python 3 with a virtual environment at `/opt/labtainer/venv` (the `labtainer` commands run
+  `/opt/labtainer/venv/bin/python`).
+* To build the Java lab editors: JDK 14+ and Maven 3.
+
+### Setup
+```bash
+sudo python3 -m venv /opt/labtainer/venv
+sudo /opt/labtainer/venv/bin/python3 -m pip install 'requests<2.29.0' 'urllib3<2.0' netaddr parse python-dateutil docker
+export LABTAINER_DIR=$(pwd)     # run from the repository root
+```
+
+### Run a lab
+Student commands must be run from `scripts/labtainer-student`:
+```bash
+cd scripts/labtainer-student
+export PATH="$PATH:./bin"  # the installer adds this to ~/.bashrc
+labtainer                  # list the available labs
+labtainer -h               # options
+labtainer <labname>        # start a lab (pulls its images from Docker Hub; needs an X display)
+stoplab <labname>          # stop the lab and collect the student's results
+```
+Instructors grade from `scripts/labtainer-instructor` with `gradelab` (see the
+[Instructor Guide][instructor-guide]).
+
+### Build
+The Java lab editor and the labpack editor are Maven projects:
+```bash
+(cd UI/MainUI && mvn -B package)      # target/MainUI-1.2-SNAPSHOT.jar
+(cd MakepackUI && mvn -B package)     # target/MakepackUI-1.0-SNAPSHOT.jar
+```
+Lab images are built with the designer tools in `scripts/designer/bin`; see the
+[Designer Guide][designer-guide].
+
+### Test
+Regression, configuration-validation and SimLab smoke tests live in `testsets/` and are run
+from `scripts/labtainer-instructor` (`bin/regresstest.py`, `bin/configtest.py`); the SimLab
+smoke test is `testsets/bin/smoketest.py`. They need Docker and the lab images pulled.
+See [testsets/README](testsets/README).
+
 ## Content
+[Getting started](#getting-started)
+
 [Distribution and Use](#distribution-and-use)
 
 [Guide to directories](#guide-to-directories)
