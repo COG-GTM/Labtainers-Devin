@@ -24,3 +24,11 @@ updates:
     groups:
       docker-minor-patch:
         update-types: [minor, patch]
+  - package-ecosystem: pip
+    directory: /labs/kali-test/kali-test/attacks
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      pip-minor-patch:
+        update-types: [minor, patch]
