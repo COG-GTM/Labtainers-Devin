@@ -36,7 +36,8 @@ VM appliance, follow the [Student Guide][student-guide].
   and the other `install-docker-*.sh` scripts install it per distribution).
 * Python 3 with a virtual environment at `/opt/labtainer/venv` (the `labtainer` commands run
   `/opt/labtainer/venv/bin/python`).
-* An X display with `xhost` and `xterm` (labs open their terminals with them).
+* An X display with `xhost`, `gnome-terminal` and `xterm` (labs open their shells with them),
+  and `route` (net-tools), which the smoke test uses.
 * `g++` with static libraries, to build the `capinout` command-capture tool.
 * To build the Java lab editors: JDK 14+ and Maven 3.
 
@@ -77,7 +78,8 @@ its `bin` directory, not the Maven `target` jars:
 (cd "$LABTAINER_DIR/UI/bin" && ./buildUI2.sh -n)      # UI/bin/MainUI.jar
 (cd "$LABTAINER_DIR/MakepackUI/bin" && ./buildUI2.sh -n)   # MakepackUI/bin/makepackui.jar
 ```
-A lab's images are rebuilt locally with `rebuild <labname>` from `scripts/labtainer-student`;
+A lab's images are rebuilt locally with `rebuild -b <labname>` (`-b`: build only, do not start)
+from `scripts/labtainer-student`;
 base images are built with the designer tools in `scripts/designer/bin` (see the
 [Designer Guide][designer-guide]).
 
@@ -90,8 +92,9 @@ cd "$LABTAINER_DIR/scripts/labtainer-student"
 mkdir -p ~/labtainer_xfer
 /opt/labtainer/venv/bin/python ../../testsets/bin/smoketest.py -l <labname>
 ```
-The test deletes `~/labtainer_xfer/<labname>`, which holds that lab's saved student results, so
-do not run it on a lab whose results you want to keep.
+The test deletes `~/labtainer_xfer/<labname>`, which holds that lab's saved student results, and
+restarts the lab from scratch, removing its existing containers. Do not run it on a lab whose
+work you want to keep.
 Scripted student input and expected grades come from SimLab files in a `simlab/<labname>`
 directory beside the repository checkout (`../../../simlab` from `scripts/labtainer-student`,
 not part of this repository; SimLab also needs `xdotool`). Without them the lab is only started,
