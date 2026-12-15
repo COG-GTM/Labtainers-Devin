@@ -29,6 +29,10 @@ updates:
     groups:
       docker-minor-patch:
         update-types: [minor, patch]
+    ignore:
+      # lab base images (fedora 24, ubuntu 20.04, ...) are pinned to what the labs install against
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: pip
     directory: /labs/kali-test/kali-test/attacks
     schedule:
