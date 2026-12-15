@@ -1,0 +1,57 @@
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /MakepackUI
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      maven-makepackui-minor-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: maven
+    directory: /UI/MainUI
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      maven-mainui-minor-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: docker
+    directories:
+      - /labs/cgc/buildfiles/docker
+      - /labs/liveforensics/dockerfiles
+      - /scripts/designer/base_dockerfiles
+      - /headless
+      - /headless-lite
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      docker-minor-patch:
+        update-types: [minor, patch]
+    ignore:
+      # lab base images (fedora 24, ubuntu 20.04, ...) are pinned to what the labs install against
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: pip
+    directory: /labs/kali-test/kali-test/attacks
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      pip-minor-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: docker-compose
+    directories:
+      - /headless
+      - /headless-lite
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      docker-compose-minor-patch:
+        update-types: [minor, patch]
+    ignore:
+      # postgres/keycloak majors need data migrations, not a tag bump
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
