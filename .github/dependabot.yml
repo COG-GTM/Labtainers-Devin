@@ -17,7 +17,12 @@ updates:
       maven-mainui-minor-patch:
         update-types: [minor, patch]
   - package-ecosystem: docker
-    directory: /labs/cgc/buildfiles/docker
+    directories:
+      - /labs/cgc/buildfiles/docker
+      - /labs/liveforensics/dockerfiles
+      - /scripts/designer/base_dockerfiles
+      - /headless
+      - /headless-lite
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
@@ -31,4 +36,14 @@ updates:
     open-pull-requests-limit: 5
     groups:
       pip-minor-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: docker-compose
+    directories:
+      - /headless
+      - /headless-lite
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      docker-compose-minor-patch:
         update-types: [minor, patch]
