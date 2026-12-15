@@ -38,6 +38,7 @@ VM appliance, follow the [Student Guide][student-guide].
   `/opt/labtainer/venv/bin/python`).
 * An X display with `xhost`, `gnome-terminal` and `xterm` (labs open their shells with them),
   and `route` (net-tools), which the smoke test uses.
+* `curl`, which `labtainer` uses to query Docker Hub before pulling lab images.
 * `g++` with static libraries, to build the `capinout` command-capture tool.
 * To build the Java lab editors: JDK 14+ and Maven 3.
 
@@ -95,7 +96,8 @@ mkdir -p ~/labtainer_xfer
 The test deletes `~/labtainer_xfer/<labname>`, which holds that lab's saved student results, and
 restarts the lab from scratch, removing its existing containers. Do not run it on a lab whose
 work you want to keep. When no labs are running it also checks host networking and, with sudo,
-deletes `br-*` routes and NAT rules that match no Docker network, so prefer a dedicated test host.
+deletes `br-*` routes that match no Docker network along with the first NAT rule naming their
+address, which may belong to something else, so prefer a dedicated test host.
 Scripted student input and expected grades come from SimLab files in a `simlab/<labname>`
 directory beside the repository checkout (`../../../simlab` from `scripts/labtainer-student`,
 not part of this repository; SimLab also needs `xdotool`). Without them the lab is only started,
