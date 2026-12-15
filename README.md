@@ -34,8 +34,8 @@ VM appliance, follow the [Student Guide][student-guide].
 ### Prerequisites
 * Linux with Docker installed and usable by your user (`setup_scripts/install-docker-ubuntu.sh`
   and the other `install-docker-*.sh` scripts install it per distribution).
-* Python 3 with a virtual environment at `/opt/labtainer/venv` (the `labtainer` commands run
-  `/opt/labtainer/venv/bin/python`).
+* Python 3 with `venv` (the `python3-venv` package on Debian/Ubuntu); Setup creates the
+  environment at `/opt/labtainer/venv`, which the `labtainer` commands run.
 * An X display with `xhost`, `gnome-terminal` and `xterm` (labs open their shells with them),
   and `route` (net-tools), which the smoke test uses.
 * `curl`, which `labtainer` uses to query Docker Hub before pulling lab images.
