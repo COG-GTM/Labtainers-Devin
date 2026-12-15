@@ -78,8 +78,8 @@ its `bin` directory, not the Maven `target` jars:
 (cd "$LABTAINER_DIR/UI/bin" && ./buildUI2.sh -n)      # UI/bin/MainUI.jar
 (cd "$LABTAINER_DIR/MakepackUI/bin" && ./buildUI2.sh -n)   # MakepackUI/bin/makepackui.jar
 ```
-A lab's images are rebuilt locally with `rebuild -b <labname>` (`-b`: build only, do not start)
-from `scripts/labtainer-student`;
+A lab's images are rebuilt locally with `rebuild -b <labname>` (`-b`: build only; a running copy
+of the lab is stopped and its containers removed) from `scripts/labtainer-student`;
 base images are built with the designer tools in `scripts/designer/bin` (see the
 [Designer Guide][designer-guide]).
 
@@ -94,7 +94,8 @@ mkdir -p ~/labtainer_xfer
 ```
 The test deletes `~/labtainer_xfer/<labname>`, which holds that lab's saved student results, and
 restarts the lab from scratch, removing its existing containers. Do not run it on a lab whose
-work you want to keep.
+work you want to keep. When no labs are running it also checks host networking and, with sudo,
+deletes `br-*` routes and NAT rules that match no Docker network, so prefer a dedicated test host.
 Scripted student input and expected grades come from SimLab files in a `simlab/<labname>`
 directory beside the repository checkout (`../../../simlab` from `scripts/labtainer-student`,
 not part of this repository; SimLab also needs `xdotool`). Without them the lab is only started,
