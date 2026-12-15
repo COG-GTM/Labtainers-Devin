@@ -71,17 +71,27 @@ The Java lab editor and the labpack editor are Maven projects:
 (cd "$LABTAINER_DIR/UI/MainUI" && mvn -B package)    # target/MainUI-1.2-SNAPSHOT.jar
 (cd "$LABTAINER_DIR/MakepackUI" && mvn -B package)   # target/MakepackUI-1.0-SNAPSHOT.jar
 ```
+The `labedit` and `makepackui` launchers run the jars that each editor's `buildUI2.sh` builds in
+its `bin` directory, not the Maven `target` jars:
+```bash
+(cd "$LABTAINER_DIR/UI/bin" && ./buildUI2.sh -n)      # UI/bin/MainUI.jar
+(cd "$LABTAINER_DIR/MakepackUI/bin" && ./buildUI2.sh -n)   # MakepackUI/bin/makepackui.jar
+```
 A lab's images are rebuilt locally with `rebuild <labname>` from `scripts/labtainer-student`;
 base images are built with the designer tools in `scripts/designer/bin` (see the
 [Designer Guide][designer-guide]).
 
 ### Test
 The smoke test starts a lab, stops it and runs the instructor grader. It needs Docker and the
-lab images, and is run from `scripts/labtainer-student`:
+lab images, and is run from `scripts/labtainer-student`. Start any lab once with `labtainer`
+first so your email is saved; otherwise the test waits silently for it.
 ```bash
 cd "$LABTAINER_DIR/scripts/labtainer-student"
-python3 ../../testsets/bin/smoketest.py -l <labname>
+mkdir -p ~/labtainer_xfer
+/opt/labtainer/venv/bin/python ../../testsets/bin/smoketest.py -l <labname>
 ```
+The test deletes `~/labtainer_xfer/<labname>`, which holds that lab's saved student results, so
+do not run it on a lab whose results you want to keep.
 Scripted student input and expected grades come from SimLab files in a `simlab/<labname>`
 directory beside the repository checkout (`../../../simlab` from `scripts/labtainer-student`,
 not part of this repository; SimLab also needs `xdotool`). Without them the lab is only started,
