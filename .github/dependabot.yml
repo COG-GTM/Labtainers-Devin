@@ -47,3 +47,7 @@ updates:
     groups:
       docker-compose-minor-patch:
         update-types: [minor, patch]
+    ignore:
+      # postgres/keycloak majors need data migrations, not a tag bump
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
